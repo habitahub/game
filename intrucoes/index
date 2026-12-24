@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manual de Instruções — Reurb Invaders / Reurb Tático (Mogi das Cruzes)</title>
+  <style>
+    :root {
+      --bg: #070c12;
+      --panel: #0e1621;
+      --card: #131f2e;
+      --border: #23354a;
+      --text: #e6eef7;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --reurb: #a78bfa;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header.top {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 3px 9px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: clamp(20px, 2.5vw, 28px);
+      letter-spacing: 0.01em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .nav-links a:hover {
+      border-color: var(--accent);
+      background: #182a3f;
+    }
+
+    .nav-links a.primary {
+      background: #0ea5e9;
+      border-color: #38bdf8;
+      color: #061018;
+    }
+
+    section.card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 22px;
+    }
+
+    h2 {
+      font-size: 19px;
+      margin-bottom: 10px;
+      color: #f8fafc;
+    }
+
+    p {
+      color: #cbd5e1;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    ul {
+      padding-left: 20px;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    .infographic-wrap {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #060a0f;
+    }
+
+    .infographic-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .infographic-caption {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .mini-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .mini-card h3 {
+      font-size: 15px;
+      margin-bottom: 6px;
+      color: var(--accent);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    th {
+      background: var(--card);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    td {
+      color: #cbd5e1;
+    }
+
+    code, kbd {
+      background: #091018;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+
+    .callout {
+      border-left: 3px solid var(--ok);
+      background: rgba(34, 197, 94, 0.08);
+      padding: 12px 14px;
+      border-radius: 0 6px 6px 0;
+      color: #dcfce7;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 8px 0 16px;
+    }
+
+    @media print {
+      body { background: #fff; color: #111; padding: 0; }
+      .nav-links { display: none; }
+      section.card, header.top { border-color: #cbd5e1; background: #fff; }
+      p, li, td { color: #1e293b; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="top">
+      <div>
+        <span class="badge">Lei nº 13.465/2017 • SEHAB Mogi das Cruzes</span>
+        <h1>Manual de Instruções — Reurb Invaders / Reurb Tático</h1>
+        <div class="subtitle">Guia operacional para publicação no GitHub Pages, capacitação interna e campanhas educativas</div>
+      </div>
+      <nav class="nav-links" aria-label="Navegação do manual">
+        <a href="#infografico">Infográfico</a>
+        <a href="#logica">Lógica</a>
+        <a href="#ferramentas">Ferramentas</a>
+        <a href="#controles">Controles</a>
+        <a href="./index.html" class="primary">Abrir Jogo</a>
+      </nav>
+    </header>
+
+    <section class="card" id="infografico">
+      <h2>Infográfico de Operação</h2>
+      <div class="infographic-wrap">
+        <img
+          src="manual-infografico.jpg"
+          alt="Infográfico do manual de instruções do jogo Reurb Invaders Mogi das Cruzes"
+        />
+      </div>
+      <p class="infographic-caption">
+        Dica para GitHub Pages: salve a imagem do infográfico na mesma pasta deste arquivo HTML com o nome <code>manual-infografico.jpg</code>.
+      </p>
+    </section>
+
+    <section class="card" id="logica">
+      <h2>1. Lógica do Jogo e Base Legal</h2>
+      <p>
+        O jogo adapta a mecânica clássica do <em>Space Invaders</em> para a rotina da
+        <strong>Secretaria de Habitação e Regularização Fundiária</strong> de Mogi das Cruzes sob a
+        <strong>Lei nº 13.465/2017</strong> (Reurb).
+      </p>
+      <ul>
+        <li><strong>Mandato de 4 fases (Anos 1 a 4):</strong> cada onda representa um ano de gestão, com aumento progressivo de densidade, velocidade e pressão sobre o território.</li>
+        <li><strong>Marco temporal e consolidação:</strong> os escudos/zonas verdes representam núcleos consolidados (pré-22/12/2016) e os azuis, APPs ou áreas de risco geotécnico. Proteger essas áreas evita perdas operacionais e ajuda na conversão em regularização.</li>
+        <li><strong>Enquadramento e responsabilidade (Art. 14, § 3º):</strong> <strong>Grileiros / Loteadores</strong> (vermelho) exigem mais acertos, mas recuperam mais verba ao serem autuados. <strong>Invasões recentes</strong> (âmbar) devem ser contidas preferencialmente por fiscalização ou prevenção.</li>
+        <li><strong>Intersetorialidade com burocracia:</strong> a faixa/nave superior (<strong>Convênio Intersetorial</strong>, roxo) atravessa a tela de forma lenta, mas libera fôlego orçamentário relevante quando interceptada.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>2. Economia, Custos e Dificuldades Preservadas</h2>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h3>Orçamento e Repasses</h3>
+          <p>
+            Orçamento inicial de <strong>R$ 360k</strong>, com repasses ao fim de cada ano
+            (<strong>R$ 95k → R$ 110k → R$ 125k → R$ 140k</strong>).
+          </p>
+        </div>
+        <div class="mini-card">
+          <h3>Retorno e Passivo</h3>
+          <p>
+            Autuar grileiros recupera <strong>R$ 22k</strong> (versão tática ajustada) e embargos <strong>R$ 8k</strong>.
+            Demolição onde cabia embargo gera passivo de <strong>-R$ 5k</strong>.
+          </p>
+        </div>
+        <div class="mini-card">
+          <h3>Condições de Derrota</h3>
+          <p>
+            Esgotar as <strong>3 equipes/vidas</strong> ou permitir que a formação rompa o perímetro inferior encerra o mandato.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="ferramentas">
+      <h2>3. Ferramentas de Despacho</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Tecla / Botão</th>
+            <th>Ferramenta</th>
+            <th>Custo</th>
+            <th>Papel Tático</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><kbd>1</kbd></td>
+            <td><strong>Fiscalização / Embargo</strong></td>
+            <td>R$ 2k</td>
+            <td>Cadência rápida para conter invasões iniciais.</td>
+          </tr>
+          <tr>
+            <td><kbd>2</kbd></td>
+            <td><strong>Demolição / Reintegração</strong></td>
+            <td>R$ 12k</td>
+            <td>Alto impacto, mas com <em>cooldown</em> longo e risco de passivo se mal empregada.</td>
+          </tr>
+          <tr>
+            <td><kbd>3</kbd></td>
+            <td><strong>Educação / Prevenção</strong></td>
+            <td>R$ 4k</td>
+            <td>Pulso que desacelera o avanço da formação e ajuda a conter ocupações.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card" id="controles">
+      <h2>4. Controles Principais</h2>
+      <ul>
+        <li><strong>Deslocamento:</strong> <kbd>←</kbd> / <kbd>→</kbd> ou <kbd>A</kbd> / <kbd>D</kbd> (no celular/tablet, botões <code>◀</code> e <code>▶</code>).</li>
+        <li><strong>Troca de ferramenta:</strong> <kbd>1</kbd>, <kbd>2</kbd> ou <kbd>3</kbd> (ou clique direto nos cartões/pílulas da ferramenta).</li>
+        <li><strong>Despachar / Atirar:</strong> <kbd>Espaço</kbd> (ou botão <code>DESPACHAR</code> / <code>TIRO</code> no touch).</li>
+        <li><strong>Pausar:</strong> <kbd>P</kbd> (ou botão de pausa no topo).</li>
+        <li><strong>Visual / Diretrizes:</strong> na versão <em>Arcade</em>, há botão para alternar scanlines <strong>CRT</strong>; na versão <em>Tática</em>, há acesso a <strong>Diretrizes</strong>, <strong>Reiniciar</strong> e registro lateral de despachos.</li>
+      </ul>
+
+      <div class="callout">
+        <strong>Dica rápida de jogo:</strong> priorize <strong>Fiscalização [1]</strong> para limpar colunas laterais e ganhar tempo,
+        reserve <strong>Educação [3]</strong> quando o pelotão acelerar e só acione <strong>Demolição [2]</strong> contra alvos resistentes
+        ou janelas críticas — sem perder de vista o <strong>Convênio Intersetorial</strong> no topo.
+      </div>
+    </section>
+
+    <footer>
+      Manual de Instruções • Reurb Invaders / Reurb Tático — Compatível com GitHub Pages
+    </footer>
+  </div>
+</body>
+</html>
