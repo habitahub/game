@@ -397,6 +397,29 @@
     @media (min-height: 521px), (orientation: portrait) {
       .tool-label-short { display: none; }
     }
+
+    .app-shell, .topbar, .bottombar, .touch-controls, button.btn {
+      touch-action: manipulation;
+    }
+
+    .app-shell.pseudo-fullscreen,
+    .app-shell:fullscreen,
+    .app-shell:-webkit-full-screen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 50;
+      border-radius: 0;
+      padding: 4px;
+      background: var(--bg-outer);
+    }
+
+    .fs-hint {
+      font-size: 10px;
+      color: var(--accent);
+      opacity: 0.9;
+    }
   </style>
 </head>
 <body>
@@ -431,6 +454,7 @@
       </div>
 
       <div class="top-actions">
+        <button class="btn" id="btnFullscreen" aria-label="Tela cheia" title="Alternar tela cheia">⛶</button>
         <button class="btn" id="btnPause" aria-label="Pausar">P</button>
         <button class="btn" id="btnRules" aria-label="Diretrizes">?</button>
         <button class="btn" id="btnReset" aria-label="Reiniciar">↺</button>
@@ -505,6 +529,7 @@
         <button class="btn" id="tLeft" aria-label="Esquerda">◀</button>
         <button class="btn" id="tRight" aria-label="Direita">▶</button>
         <button class="btn primary" id="tFire" aria-label="Despachar">⚡</button>
+        <button class="btn" id="tFullscreen" aria-label="Tela cheia">⛶</button>
       </div>
     </footer>
   </div>
@@ -1290,7 +1315,73 @@
       bindHold('tRight', 'right');
       document.getElementById('tFire').addEventListener('pointerdown', fireTool);
 
+      const shellEl = document.querySelector('.app-shell');
+      const btnFs = document.getElementById('btnFullscreen');
+      const tFs = document.getElementById('tFullscreen');
+      let pseudoFullscreen = false;
+
+      function isFullscreenActive() {
+        return Boolean(
+          document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          pseudoFullscreen
+        );
+      }
+
+      function syncFullscreenUI() {
+        const active = isFullscreenActive();
+        shellEl.classList.toggle('pseudo-fullscreen', pseudoFullscreen);
+        const label = active ? '⛶×' : '⛶';
+        if (btnFs) {
+          btnFs.textContent = label;
+          btnFs.setAttribute('aria-pressed', String(active));
+        }
+        if (tFs) {
+          tFs.textContent = label;
+          tFs.setAttribute('aria-pressed', String(active));
+        }
+        requestAnimationFrame(resizeCanvas);
+      }
+
+      async function toggleFullscreen() {
+        const active = isFullscreenActive();
+        try {
+          if (!active) {
+            const req = shellEl.requestFullscreen || shellEl.webkitRequestFullscreen;
+            if (req) {
+              await req.call(shellEl);
+              pseudoFullscreen = false;
+            } else {
+              pseudoFullscreen = true;
+              addLog('Tela cheia ajustada no modo app (iOS/navegador sem Fullscreen API).', 'warn');
+            }
+          } else {
+            if (document.fullscreenElement && document.exitFullscreen) {
+              await document.exitFullscreen();
+            } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+              await document.webkitExitFullscreen();
+            }
+            pseudoFullscreen = false;
+          }
+        } catch (_err) {
+          pseudoFullscreen = !pseudoFullscreen;
+          addLog(
+            pseudoFullscreen
+              ? 'Modo tela cheia expandido ativado (fallback mobile).'
+              : 'Modo tela cheia expandido encerrado.',
+            'warn'
+          );
+        }
+        syncFullscreenUI();
+      }
+
+      document.addEventListener('fullscreenchange', syncFullscreenUI);
+      document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
+      if (btnFs) btnFs.addEventListener('click', toggleFullscreen);
+      if (tFs) tFs.addEventListener('click', toggleFullscreen);
+
       resetGame();
+      syncFullscreenUI();
       requestAnimationFrame(loop);
     })();
   </script>
