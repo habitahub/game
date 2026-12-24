@@ -415,6 +415,43 @@
       background: var(--bg-outer);
     }
 
+    .restore-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .restore-panel.critical {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35);
+    }
+    .restore-meta {
+      font-size: 10px;
+      color: #cbd5e1;
+      line-height: 1.3;
+    }
+    .restore-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+    .restore-btn {
+      background: #0e1a28;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 5px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .restore-btn:hover:not(:disabled) { border-color: var(--ok); background: #132820; }
+    .restore-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .restore-btn.full { border-color: rgba(56, 189, 248, 0.5); }
+
     .fs-hint {
       font-size: 10px;
       color: var(--accent);
@@ -454,6 +491,7 @@
       </div>
 
       <div class="top-actions">
+        <button class="btn" id="btnMute" aria-label="Alternar som" aria-pressed="false" title="Ativar/Desativar som">🔊</button>
         <button class="btn" id="btnFullscreen" aria-label="Tela cheia" title="Alternar tela cheia">⛶</button>
         <button class="btn" id="btnPause" aria-label="Pausar">P</button>
         <button class="btn" id="btnRules" aria-label="Diretrizes">?</button>
@@ -501,6 +539,17 @@
           </button>
         </div>
 
+        <div class="restore-block">
+          <div class="sec-title">Recuperação de Área (R)</div>
+          <div class="restore-panel" id="restorePanel">
+            <div class="restore-meta" id="restoreMeta">Selecione ou aguarde dano em bloco.</div>
+            <div class="restore-btns">
+              <button class="restore-btn" id="btnRestorePartial" disabled>Parcial</button>
+              <button class="restore-btn full" id="btnRestoreFull" disabled>Total</button>
+            </div>
+          </div>
+        </div>
+
         <div class="policies-block">
           <div class="sec-title">Políticas Ativas</div>
           <div class="policies-list" id="policiesList"></div>
@@ -528,6 +577,7 @@
       <div class="touch-controls">
         <button class="btn" id="tLeft" aria-label="Esquerda">◀</button>
         <button class="btn" id="tRight" aria-label="Direita">▶</button>
+        <button class="btn" id="tRestore" aria-label="Recuperar área" title="Recuperar área">🩺</button>
         <button class="btn primary" id="tFire" aria-label="Despachar">⚡</button>
         <button class="btn" id="tFullscreen" aria-label="Tela cheia">⛶</button>
       </div>
@@ -644,6 +694,136 @@
         return { phase, label, rows, cols, speed, fireInterval, budgetGrant, extraHp };
       }
 
+      // Procedural Web Audio SFX Engine (no external assets)
+      const sound = (() => {
+        let ctxAudio = null;
+        let noiseBuffer = null;
+        let muted = false;
+        let lastShotTime = 0;
+        let lastExplosionTime = 0;
+
+        function ensureContext() {
+          if (muted) return null;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!ctxAudio) {
+            ctxAudio = new AudioCtx();
+          }
+          if (ctxAudio.state === 'suspended') {
+            ctxAudio.resume().catch(() => {});
+          }
+          if (!noiseBuffer && ctxAudio) {
+            const length = Math.floor(ctxAudio.sampleRate * 0.4);
+            noiseBuffer = ctxAudio.createBuffer(1, length, ctxAudio.sampleRate);
+            const data = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
+          }
+          return ctxAudio;
+        }
+
+        function tone(freqStart, freqEnd, duration, type = 'triangle', gainPeak = 0.08, delay = 0) {
+          const ac = ensureContext();
+          if (!ac) return;
+          const now = ac.currentTime + delay;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freqStart, now);
+          if (freqEnd !== freqStart) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+          }
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        }
+
+        function noiseBurst(duration, filterFreq, gainPeak = 0.1, delay = 0) {
+          const ac = ensureContext();
+          if (!ac || !noiseBuffer) return;
+          const now = ac.currentTime + delay;
+          const src = ac.createBufferSource();
+          src.buffer = noiseBuffer;
+          const filter = ac.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(filterFreq, now);
+          filter.Q.setValueAtTime(1.1, now);
+          const gain = ac.createGain();
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(gainPeak, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(ac.destination);
+          src.start(now);
+          src.stop(now + duration + 0.02);
+        }
+
+        return {
+          unlock() { ensureContext(); },
+          setMuted(val) {
+            muted = Boolean(val);
+            if (muted && ctxAudio && ctxAudio.state === 'running') {
+              ctxAudio.suspend().catch(() => {});
+            } else if (!muted && ctxAudio && ctxAudio.state === 'suspended') {
+              ctxAudio.resume().catch(() => {});
+            }
+          },
+          isMuted() { return muted; },
+          shot(toolId, twin = false) {
+            const ac = ensureContext();
+            if (!ac) return;
+            const t = ac.currentTime;
+            if (t - lastShotTime < 0.045) return;
+            lastShotTime = t;
+            if (toolId === 1) {
+              tone(twin ? 940 : 780, 320, 0.08, 'square', 0.045, 0);
+              if (twin) tone(1180, 520, 0.07, 'triangle', 0.035, 0.025);
+            } else if (toolId === 2) {
+              noiseBurst(0.18, 420, 0.09, 0);
+              tone(190, 58, 0.2, 'sawtooth', 0.07, 0);
+            } else {
+              tone(420, 740, 0.14, 'sine', 0.06, 0);
+              tone(560, 880, 0.12, 'triangle', 0.04, 0.04);
+            }
+          },
+          explosion(isGrileria = false) {
+            const ac = ensureContext();
+            if (!ac) return;
+            const t = ac.currentTime;
+            if (t - lastExplosionTime < 0.05) return;
+            lastExplosionTime = t;
+            noiseBurst(isGrileria ? 0.28 : 0.16, isGrileria ? 520 : 880, isGrileria ? 0.11 : 0.07, 0);
+            tone(isGrileria ? 150 : 210, 48, isGrileria ? 0.26 : 0.15, 'sawtooth', 0.06, 0);
+          },
+          specialBonus() {
+            tone(660, 990, 0.11, 'triangle', 0.07, 0);
+            tone(990, 1320, 0.14, 'sine', 0.07, 0.07);
+          },
+          hitWarning(critical = false) {
+            tone(critical ? 240 : 180, 95, critical ? 0.22 : 0.13, 'sawtooth', critical ? 0.09 : 0.06, 0);
+          },
+          phaseComplete() {
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((n, i) => tone(n, n * 1.02, 0.18, 'triangle', 0.07, i * 0.09));
+          },
+          restore() {
+            tone(440, 660, 0.12, 'triangle', 0.06, 0);
+            tone(660, 880, 0.14, 'sine', 0.06, 0.07);
+          },
+          phaseTransition() {
+            tone(330, 660, 0.22, 'sine', 0.06, 0);
+          },
+          gameOver() {
+            const notes = [392, 349.23, 311.13, 261.63];
+            notes.forEach((n, i) => tone(n, n * 0.94, 0.25, 'sawtooth', 0.06, i * 0.14));
+          }
+        };
+      })();
+
       const state = {
         running: false,
         paused: false,
@@ -670,6 +850,9 @@
         interagency: null,
         interSpawnTimer: 4.5,
         slowTimer: 0,
+        selectedZoneIdx: null,
+        zoneRestoreCooldowns: [0, 0, 0, 0],
+        floatingTexts: [],
         particles: [],
         lastTime: 0
       };
@@ -734,6 +917,7 @@
             : 'Tiro único • Cadência rápida';
         }
         document.getElementById('kpiScore').textContent = String(state.points);
+        updateRestoreUI();
 
         [1, 2, 3].forEach(id => {
           const cd = getToolCooldown(id);
@@ -823,6 +1007,9 @@
         state.interagency = null;
         state.interSpawnTimer = 4.5;
         state.slowTimer = 0;
+        state.selectedZoneIdx = null;
+        state.zoneRestoreCooldowns = [0, 0, 0, 0];
+        state.floatingTexts = [];
         state.particles = [];
         logBox.innerHTML = '';
         renderPolicies();
@@ -845,6 +1032,120 @@
         }
       }
 
+      function getZoneUnitCost(zone) {
+        const base = zone.type === 'app' ? 6000 : 4000;
+        return state.unlockedPolicies.has('cadastro') ? Math.round(base * 0.85) : base;
+      }
+
+      function getTargetZoneIndex() {
+        if (state.selectedZoneIdx !== null && state.zones[state.selectedZoneIdx]) {
+          const z = state.zones[state.selectedZoneIdx];
+          if (z.hp < z.maxHp) return state.selectedZoneIdx;
+        }
+        // Prefer critical (<=25% HP) or most damaged zone
+        let bestIdx = -1;
+        let bestRatio = 2;
+        state.zones.forEach((z, idx) => {
+          if (z.hp < z.maxHp) {
+            const ratio = z.hp / z.maxHp;
+            if (ratio < bestRatio) {
+              bestRatio = ratio;
+              bestIdx = idx;
+            }
+          }
+        });
+        return bestIdx;
+      }
+
+      function computeRestoreQuote(idx, mode = 'partial') {
+        const z = state.zones[idx];
+        if (!z) return null;
+        const missing = z.maxHp - z.hp;
+        if (missing <= 0) return null;
+        const unitCost = getZoneUnitCost(z);
+        const cd = state.zoneRestoreCooldowns[idx] || 0;
+        const isCritical = z.hp <= z.maxHp * 0.25;
+
+        const desiredHp = mode === 'full'
+          ? missing
+          : Math.max(1, Math.ceil(missing * (isCritical ? 0.6 : 0.5)));
+
+        const affordableHp = Math.min(desiredHp, Math.floor(state.budget / unitCost));
+        const cost = affordableHp * unitCost;
+        return { idx, zone: z, missing, desiredHp, affordableHp, cost, unitCost, cd, isCritical };
+      }
+
+      function restoreZone(mode = 'partial', explicitIdx = null) {
+        if (!state.running || state.paused || state.awaitingNextPhase || state.gameOver) return false;
+        const idx = explicitIdx !== null ? explicitIdx : getTargetZoneIndex();
+        if (idx < 0) {
+          addLog('Nenhuma área protegida precisa de recuperação.', 'warn');
+          return false;
+        }
+        const q = computeRestoreQuote(idx, mode);
+        if (!q) return false;
+        if (q.cd > 0) {
+          addLog(`Recuperação em recarga para ${q.zone.label} (${q.cd.toFixed(1)}s).`, 'warn');
+          return false;
+        }
+        if (q.affordableHp <= 0) {
+          addLog(`Orçamento insuficiente para recuperar ${q.zone.label} (mín. ${formatK(q.unitCost)}).`, 'danger');
+          return false;
+        }
+
+        state.budget -= q.cost;
+        q.zone.hp = Math.min(q.zone.maxHp, q.zone.hp + q.affordableHp);
+        state.zoneRestoreCooldowns[idx] = 1.6;
+        sound.restore();
+        spawnParticles(q.zone.x + q.zone.w / 2, q.zone.y + q.zone.h / 2, '#22c55e', 16);
+        state.floatingTexts.push({
+          x: q.zone.x + q.zone.w / 2,
+          y: q.zone.y - 6,
+          text: `+${q.affordableHp} HP • -${formatK(q.cost)}`,
+          life: 1.35,
+          color: q.affordableHp === q.missing ? '#38bdf8' : '#4ade80'
+        });
+        addLog(
+          `Área ${q.zone.label} recuperada (${mode === 'full' && q.affordableHp === q.missing ? 'total' : 'parcial'}: +${q.affordableHp} HP, -${formatK(q.cost)}).`,
+          'ok'
+        );
+        updateRestoreUI();
+        updateHUD();
+        return true;
+      }
+
+      function updateRestoreUI() {
+        const panel = document.getElementById('restorePanel');
+        const meta = document.getElementById('restoreMeta');
+        const btnP = document.getElementById('btnRestorePartial');
+        const btnF = document.getElementById('btnRestoreFull');
+        if (!panel || !meta || !btnP || !btnF) return;
+
+        const idx = getTargetZoneIndex();
+        if (idx < 0) {
+          panel.classList.remove('critical');
+          meta.textContent = 'Todas as áreas protegidas estão íntegras.';
+          btnP.disabled = true;
+          btnF.disabled = true;
+          btnP.textContent = 'Parcial';
+          btnF.textContent = 'Total';
+          return;
+        }
+
+        const qp = computeRestoreQuote(idx, 'partial');
+        const qf = computeRestoreQuote(idx, 'full');
+        panel.classList.toggle('critical', qp.isCritical);
+
+        const tag = qp.isCritical ? 'CRÍTICO ≤25%! ' : '';
+        const cdTxt = qp.cd > 0 ? ` • Recarga ${qp.cd.toFixed(1)}s` : '';
+        meta.textContent = `${tag}${qp.zone.label} (${qp.zone.hp}/${qp.zone.maxHp} HP)${cdTxt}`;
+
+        btnP.disabled = qp.cd > 0 || qp.affordableHp <= 0;
+        btnF.disabled = qf.cd > 0 || qf.affordableHp <= 0;
+        btnP.textContent = `Parcial +${qp.affordableHp} (${formatK(qp.cost)})`;
+        btnF.textContent = `Total +${qf.affordableHp} (${formatK(qf.cost)})`;
+      }
+
       function fireTool() {
         if (!state.running || state.paused || state.awaitingNextPhase || state.gameOver) return;
         const id = state.activeTool;
@@ -856,6 +1157,7 @@
         }
         state.budget -= tool.cost;
         state.cooldowns[id] = getToolCooldown(id);
+        sound.shot(id, id === 1 && state.twinFiscalTimer > 0);
 
         if (id === 2) {
           // Multi-shot spread for Demolição
@@ -921,6 +1223,11 @@
         });
         if (state.slowTimer > 0) state.slowTimer = Math.max(0, state.slowTimer - dt);
         if (state.twinFiscalTimer > 0) state.twinFiscalTimer = Math.max(0, state.twinFiscalTimer - dt);
+        for (let i = 0; i < state.zoneRestoreCooldowns.length; i++) {
+          if (state.zoneRestoreCooldowns[i] > 0) {
+            state.zoneRestoreCooldowns[i] = Math.max(0, state.zoneRestoreCooldowns[i] - dt);
+          }
+        }
 
         let move = 0;
         if (state.keys.left) move -= 1;
@@ -962,6 +1269,7 @@
               checkPolicies();
               checkTeamMilestones();
               grantTeam(1, 'convênio intersetorial');
+              sound.specialBonus();
               addLog(`Convênio liberado (+${formatK(grant)}).`, 'ok');
               state.interagency = null;
               state.interSpawnTimer = 8.5;
@@ -992,6 +1300,7 @@
                 inv.hp -= s.damage;
                 spawnParticles(s.x, s.y, s.color, 9);
                 if (inv.hp <= 0) {
+                  sound.explosion(inv.type === 'grileiro');
                   let recovery = Math.round((inv.type === 'grileiro' ? 22000 : 8000) * recoveryMult);
                   if (s.toolId === 1 && inv.specialTier) {
                     const extra = Math.round(inv.specialTier.value * recoveryMult);
@@ -999,6 +1308,7 @@
                     state.twinFiscalTimer = Math.max(state.twinFiscalTimer, inv.specialTier.duration);
                     spawnParticles(inv.x + inv.w / 2, inv.y + inv.h / 2, inv.specialTier.color, 18);
                     addLog(`${inv.specialTier.label} (+${formatK(extra)}) + Fiscalização dupla (${inv.specialTier.duration}s)!`, 'ok');
+                    sound.specialBonus();
                   }
                   state.budget += recovery;
                   state.points += inv.type === 'grileiro' ? 2 : 1;
@@ -1057,6 +1367,7 @@
               const penalty = Math.round(basePenalty * severity);
               state.budget = Math.max(0, state.budget - penalty);
               const isDanger = z.hp <= z.maxHp * 0.25;
+              sound.hitWarning(isDanger);
               spawnParticles(es.x, es.y, isDanger ? '#ef4444' : (isApp ? '#38bdf8' : '#22c55e'), 6);
               addLog(
                 `Impacto em ${isApp ? 'APP/Risco' : 'Consolidado'} (-${formatK(penalty)}).`,
@@ -1072,6 +1383,7 @@
             state.lives -= 1;
             spawnParticles(state.player.x, state.player.y, '#ef4444', 18);
             addLog('Equipe atingida por conflito fundiário.', 'danger');
+            sound.hitWarning(true);
             if (state.lives <= 0) {
               triggerGameOver('Equipes de fiscalização esgotadas.');
               return;
@@ -1079,6 +1391,12 @@
           }
         }
 
+        for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = state.floatingTexts[i];
+          ft.y -= 26 * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+        }
         for (let i = state.particles.length - 1; i >= 0; i--) {
           const p = state.particles[i];
           p.x += p.vx * dt;
@@ -1100,6 +1418,7 @@
 
           state.running = false;
           state.awaitingNextPhase = true;
+          sound.phaseComplete();
           updateHUD();
 
           document.getElementById('modalTitle').textContent = `Fase ${state.phase} Concluída`;
@@ -1117,6 +1436,7 @@
 
       function triggerGameOver(reason) {
         state.running = false;
+        sound.gameOver();
         state.gameOver = true;
         document.getElementById('modalTitle').textContent = `Encerrado na Fase ${state.phase}`;
         document.getElementById('modalBody').textContent =
@@ -1179,7 +1499,8 @@
           ctx.fillStyle = isDanger
             ? `rgba(239, 68, 68, ${alpha})`
             : (z.type === 'app' ? `rgba(56, 189, 248, ${alpha})` : `rgba(34, 197, 94, ${alpha})`);
-          ctx.strokeStyle = isDanger ? '#ef4444' : (z.type === 'app' ? '#38bdf8' : '#22c55e');
+          const isSelected = state.selectedZoneIdx === state.zones.indexOf(z);
+          ctx.strokeStyle = isDanger ? '#ef4444' : (isSelected ? '#facc15' : (z.type === 'app' ? '#38bdf8' : '#22c55e'));
           ctx.lineWidth = isDanger ? 2.6 : 1.5;
           ctx.fillRect(z.x, z.y, z.w, z.h);
           ctx.strokeRect(z.x, z.y, z.w, z.h);
@@ -1226,6 +1547,12 @@
         ctx.font = '700 11px ui-sans-serif, system-ui, sans-serif';
         ctx.fillText('SMHSRF-01', p.x - 31, p.y + 4);
 
+        for (const ft of state.floatingTexts) {
+          ctx.fillStyle = ft.color;
+          ctx.globalAlpha = Math.max(0, Math.min(1, ft.life));
+          ctx.font = '700 12px ui-sans-serif, system-ui, sans-serif';
+          ctx.fillText(ft.text, ft.x - 54, ft.y);
+        }
         for (const pt of state.particles) {
           ctx.fillStyle = pt.color;
           ctx.globalAlpha = Math.max(0, pt.life * 1.6);
@@ -1258,6 +1585,7 @@
         if (e.code === 'Digit2') { state.activeTool = 2; updateHUD(); }
         if (e.code === 'Digit3') { state.activeTool = 3; updateHUD(); }
         if (e.code === 'KeyP') togglePause();
+        if (e.code === 'KeyR') { restoreZone(e.shiftKey ? 'full' : 'partial'); }
       });
       window.addEventListener('keyup', e => {
         if (e.code === 'ArrowLeft' || e.code === 'KeyA') state.keys.left = false;
@@ -1279,7 +1607,28 @@
 
       document.getElementById('btnPause').addEventListener('click', togglePause);
       document.getElementById('btnReset').addEventListener('click', () => {
-        resetGame();
+        const btnMute = document.getElementById('btnMute');
+      if (btnMute) {
+        btnMute.addEventListener('click', () => {
+          const next = !sound.isMuted();
+          sound.setMuted(next);
+          btnMute.textContent = next ? '🔇' : '🔊';
+          btnMute.setAttribute('aria-pressed', String(next));
+          addLog(next ? 'Áudio silenciado.' : 'Áudio ativado.', 'warn');
+        });
+      }
+      window.addEventListener('pointerdown', () => sound.unlock(), { passive: true });
+      window.addEventListener('keydown', () => sound.unlock(), { passive: true });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && sound.ctxAudio) {}
+        if (document.hidden && !sound.isMuted()) {
+          sound.setMuted(true);
+        } else if (!document.hidden && btnMute && btnMute.getAttribute('aria-pressed') === 'false') {
+          sound.setMuted(false);
+        }
+      });
+
+      resetGame();
         state.running = true;
         document.getElementById('modalOverlay').classList.add('hidden');
       });
@@ -1299,6 +1648,7 @@
           state.awaitingNextPhase = false;
           state.phase += 1;
           buildWave(state.phase);
+          sound.phaseTransition();
         }
         state.running = true;
         state.paused = false;
@@ -1314,6 +1664,24 @@
       bindHold('tLeft', 'left');
       bindHold('tRight', 'right');
       document.getElementById('tFire').addEventListener('pointerdown', fireTool);
+      const tRestore = document.getElementById('tRestore');
+      if (tRestore) tRestore.addEventListener('pointerdown', () => restoreZone('partial'));
+      const btnRP = document.getElementById('btnRestorePartial');
+      const btnRF = document.getElementById('btnRestoreFull');
+      if (btnRP) btnRP.addEventListener('click', () => restoreZone('partial'));
+      if (btnRF) btnRF.addEventListener('click', () => restoreZone('full'));
+
+      canvas.addEventListener('pointerdown', e => {
+        const rect = canvas.getBoundingClientRect();
+        const lx = ((e.clientX - rect.left) / rect.width) * LOGICAL_W;
+        const ly = ((e.clientY - rect.top) / rect.height) * LOGICAL_H;
+        const hitIdx = state.zones.findIndex(z => lx >= z.x && lx <= z.x + z.w && ly >= z.y && ly <= z.y + z.h);
+        if (hitIdx !== -1) {
+          state.selectedZoneIdx = hitIdx;
+          addLog(`Área selecionada: ${state.zones[hitIdx].label}.`, 'ok');
+          updateRestoreUI();
+        }
+      });
 
       const shellEl = document.querySelector('.app-shell');
       const btnFs = document.getElementById('btnFullscreen');
