@@ -1027,11 +1027,12 @@
               z.hp -= 1;
               absorbed = true;
               const isApp = z.type === 'app';
-              const basePenalty = isApp ? 9000 : 5000;
+              const basePenalty = isApp ? 4500 : 2500;
               const severity = 1 + (z.maxHp - z.hp) / z.maxHp;
               const penalty = Math.round(basePenalty * severity);
               state.budget = Math.max(0, state.budget - penalty);
-              spawnParticles(es.x, es.y, isApp ? '#38bdf8' : '#22c55e', 6);
+              const isDanger = z.hp <= z.maxHp * 0.25;
+              spawnParticles(es.x, es.y, isDanger ? '#ef4444' : (isApp ? '#38bdf8' : '#22c55e'), 6);
               addLog(
                 `Impacto em ${isApp ? 'APP/Risco' : 'Consolidado'} (-${formatK(penalty)}).`,
                 isApp ? 'danger' : 'warn'
@@ -1143,17 +1144,24 @@
           ctx.fillText('CONVÊNIO INTERSETORIAL', ia.x + 12, ia.y + 17);
         }
 
+        const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.012);
         for (const z of state.zones) {
           if (z.hp <= 0) continue;
-          const alpha = 0.16 + 0.35 * (z.hp / z.maxHp);
-          ctx.fillStyle = z.type === 'app' ? `rgba(56, 189, 248, ${alpha})` : `rgba(34, 197, 94, ${alpha})`;
-          ctx.strokeStyle = z.type === 'app' ? '#38bdf8' : '#22c55e';
-          ctx.lineWidth = 1.5;
+          const isDanger = z.hp <= z.maxHp * 0.25;
+          const alpha = isDanger
+            ? 0.28 + 0.28 * pulse
+            : 0.16 + 0.35 * (z.hp / z.maxHp);
+          ctx.fillStyle = isDanger
+            ? `rgba(239, 68, 68, ${alpha})`
+            : (z.type === 'app' ? `rgba(56, 189, 248, ${alpha})` : `rgba(34, 197, 94, ${alpha})`);
+          ctx.strokeStyle = isDanger ? '#ef4444' : (z.type === 'app' ? '#38bdf8' : '#22c55e');
+          ctx.lineWidth = isDanger ? 2.6 : 1.5;
           ctx.fillRect(z.x, z.y, z.w, z.h);
           ctx.strokeRect(z.x, z.y, z.w, z.h);
-          ctx.fillStyle = '#e2e8f0';
+          ctx.fillStyle = isDanger ? '#fecaca' : '#e2e8f0';
           ctx.font = '700 11px ui-sans-serif, system-ui, sans-serif';
-          ctx.fillText(`${z.label} (${z.hp}/${z.maxHp})`, z.x + 10, z.y + 26);
+          const tag = isDanger ? 'PERIGO! ' : '';
+          ctx.fillText(`${tag}${z.label} (${z.hp}/${z.maxHp})`, z.x + 10, z.y + 26);
         }
 
         for (const inv of state.invaders) {
