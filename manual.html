@@ -2,165 +2,1388 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Manual de Instruções — Reurb Invaders / Reurb Tático (Mogi das Cruzes)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Reurb Invaders - Mogi das Cruzes</title>
   <style>
     :root {
-      --bg: #070c12;
-      --panel: #0e1621;
-      --card: #131f2e;
+      --bg-outer: #070c12;
+      --bg-panel: #0e1621;
+      --bg-card: #131f2e;
       --border: #23354a;
       --text: #e6eef7;
-      --muted: #94a3b8;
+      --muted: #8fa3b8;
       --accent: #38bdf8;
       --ok: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --reurb: #a78bfa;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: var(--bg);
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-outer);
       color: var(--text);
       font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-      line-height: 1.6;
-      padding: 20px;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
     }
-    .container { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
-    header.top {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
-      padding: 18px 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+
+    .app-shell {
+      width: 100vw;
+      height: 100dvh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 6px;
+      padding: 6px;
     }
-    .badge {
-      display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-      color: var(--accent); background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 3px 9px; border-radius: 4px; margin-bottom: 6px;
+
+    /* Top Institutional Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
     }
-    h1 { font-size: clamp(20px, 2.5vw, 28px); }
-    .subtitle { color: var(--muted); font-size: 13px; }
-    .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
-    .nav-links a {
-      text-decoration: none; color: var(--text); background: var(--card); border: 1px solid var(--border);
-      border-radius: 6px; padding: 8px 12px; font-size: 13px; font-weight: 600;
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
     }
-    .nav-links a.primary { background: #0ea5e9; border-color: #38bdf8; color: #061018; }
-    section.card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 20px 22px; }
-    h2 { font-size: 19px; margin-bottom: 10px; color: #f8fafc; }
-    p, li, td { color: #cbd5e1; font-size: 14px; }
-    p { margin-bottom: 10px; }
-    ul { padding-left: 20px; }
-    li { margin-bottom: 6px; }
-    .infographic-wrap { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #060a0f; }
-    .infographic-wrap img { display: block; width: 100%; height: auto; }
-    .infographic-caption { font-size: 12px; color: var(--muted); margin-top: 8px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 10px; }
-    .mini-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
-    .mini-card h3 { font-size: 15px; margin-bottom: 6px; color: var(--accent); }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
-    th { background: var(--card); color: var(--text); }
-    code, kbd {
-      background: #091018; border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; color: #e2e8f0;
+    .brand-badge {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
     }
-    .callout {
-      border-left: 3px solid var(--ok); background: rgba(34, 197, 94, 0.08);
-      padding: 12px 14px; border-radius: 0 6px 6px 0; color: #dcfce7; font-size: 14px; margin-top: 10px;
+    .brand-title {
+      font-size: clamp(13px, 1.4vw, 17px);
+      font-weight: 700;
+      white-space: nowrap;
     }
-    footer { text-align: center; color: var(--muted); font-size: 12px; padding: 8px 0 16px; }
-    @media print {
-      body { background: #fff; color: #111; padding: 0; }
-      .nav-links { display: none; }
-      section.card, header.top { border-color: #cbd5e1; background: #fff; }
-      p, li, td { color: #1e293b; }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .kpis {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .kpi {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      min-width: 74px;
+    }
+    .kpi-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .kpi-val {
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-val.ok { color: var(--ok); }
+    .kpi-val.warn { color: var(--warn); }
+    .kpi-val.danger { color: var(--danger); }
+    .kpi-val.accent { color: var(--accent); }
+
+    .top-actions {
+      display: flex;
+      gap: 5px;
+    }
+    button.btn {
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      white-space: nowrap;
+    }
+    button.btn:hover { border-color: var(--accent); background: #19293d; }
+    button.btn.primary {
+      background: #0ea5e9;
+      border-color: #38bdf8;
+      color: #061018;
+    }
+    button.btn.primary:hover { background: #38bdf8; }
+
+    /* Center Stage */
+    .workspace {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr minmax(235px, 285px);
+      gap: 6px;
+    }
+
+    .stage-wrap {
+      min-width: 0;
+      min-height: 0;
+      display: grid;
+      place-items: center;
+      background: #060a0f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    canvas#gameCanvas {
+      aspect-ratio: 16 / 9;
+      width: min(100%, calc(100% * 16 / 9));
+      height: auto;
+      max-height: 100%;
+      max-width: 100%;
+      display: block;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.18);
+    }
+
+    /* Tactical Sidebar */
+    .sidebar {
+      min-height: 0;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+    }
+
+    .sec-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .tool-card {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-bottom: 5px;
+    }
+    .tool-card:hover { border-color: #47688c; }
+    .tool-card.active {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45);
+      background: #16273b;
+    }
+    .tool-card[data-tool="1"].active { border-color: var(--accent); }
+    .tool-card[data-tool="2"].active { border-color: var(--danger); }
+    .tool-card[data-tool="3"].active { border-color: var(--ok); }
+
+    .tool-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .tool-meta {
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .cd-bar {
+      height: 4px;
+      background: #0b121b;
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+    .cd-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      transition: width 0.08s linear;
+    }
+
+    .policies-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .policy-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      background: rgba(167, 139, 250, 0.14);
+      color: #ede9fe;
+    }
+    .policy-pill.locked {
+      border-color: var(--border);
+      background: #0b121b;
+      color: var(--muted);
+      opacity: 0.7;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .log-box {
+      flex: 1;
+      min-height: 70px;
+      background: #091018;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px;
+      font-size: 10px;
+      line-height: 1.35;
+      overflow-y: auto;
+      font-variant-numeric: tabular-nums;
+    }
+    .log-line { margin-bottom: 3px; color: #cbd5e1; }
+    .log-line.warn { color: var(--warn); }
+    .log-line.danger { color: #f87171; }
+    .log-line.ok { color: #4ade80; }
+
+    /* Bottom Dispatch / Mobile Bar */
+    .bottombar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .touch-controls {
+      display: none;
+      gap: 5px;
+      align-items: center;
+    }
+
+    /* Overlay Modal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 9, 15, 0.86);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 30;
+    }
+    .overlay.hidden { display: none; }
+    .modal {
+      width: min(580px, 100%);
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal h2 { font-size: 19px; }
+    .modal p { font-size: 13px; color: #cbd5e1; line-height: 1.45; }
+    .modal ul { padding-left: 18px; font-size: 12px; color: #cbd5e1; line-height: 1.45; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+    /* Portrait Mobile */
+    @media (max-width: 900px) and (orientation: portrait) {
+      .workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr auto;
+      }
+      .sidebar {
+        max-height: 156px;
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .sidebar > div { flex: 1 1 170px; }
+      .legend-block, .log-block { display: none; }
+      .touch-controls { display: flex; }
+      .brand-sub { display: none; }
+    }
+
+    /* Landscape Mobile: keep canvas prominent, compact buttons to initials/colors */
+    @media (max-height: 520px) and (orientation: landscape) {
+      .app-shell { gap: 4px; padding: 4px; }
+      .topbar { padding: 3px 8px; gap: 4px; }
+      .brand-sub, .legend-block, .log-block, .policies-block, #statusMsg { display: none; }
+      .brand-title { font-size: 12px; }
+      .kpi { padding: 2px 6px; min-width: 58px; }
+      .kpi-label { font-size: 8px; }
+      .kpi-val { font-size: 11px; }
+      button.btn { padding: 4px 7px; font-size: 11px; }
+
+      .workspace {
+        grid-template-columns: 1fr 78px;
+        gap: 4px;
+      }
+      .sidebar {
+        padding: 4px;
+        gap: 4px;
+        overflow: hidden;
+      }
+      .sidebar .sec-title { display: none; }
+      .tool-card {
+        padding: 5px 4px;
+        margin-bottom: 4px;
+        align-items: center;
+        text-align: center;
+      }
+      .tool-card[data-tool="1"] { border-left: 3px solid var(--accent); }
+      .tool-card[data-tool="2"] { border-left: 3px solid var(--danger); }
+      .tool-card[data-tool="3"] { border-left: 3px solid var(--ok); }
+      .tool-label-full, .tool-cost-full, .tool-meta { display: none; }
+      .tool-label-short { display: inline; font-size: 11px; font-weight: 800; }
+
+      .bottombar { padding: 3px 8px; justify-content: center; }
+      .touch-controls { display: flex; gap: 6px; }
+      .touch-controls .btn { min-width: 44px; padding: 5px 8px; }
+    }
+
+    @media (min-height: 521px), (orientation: portrait) {
+      .tool-label-short { display: none; }
+    }
+
+    .app-shell, .topbar, .bottombar, .touch-controls, button.btn {
+      touch-action: manipulation;
+    }
+
+    .app-shell.pseudo-fullscreen,
+    .app-shell:fullscreen,
+    .app-shell:-webkit-full-screen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 50;
+      border-radius: 0;
+      padding: 4px;
+      background: var(--bg-outer);
+    }
+
+    .fs-hint {
+      font-size: 10px;
+      color: var(--accent);
+      opacity: 0.9;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="top">
-      <div>
-        <span class="badge">Lei nº 13.465/2017 • SMHSRF Mogi das Cruzes</span>
-        <h1>Manual de Instruções — Reurb Invaders / Reurb Tático</h1>
-        <div class="subtitle">Guia operacional para publicação no GitHub Pages, capacitação interna e campanhas educativas</div>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">Lei 13.465/2017</span>
+        <div>
+          <div class="brand-title">Reurb Invaders - Mogi das Cruzes</div>
+          <div class="brand-sub">Mogi das Cruzes • Governança Contínua (Ciclo Infinito)</div>
+        </div>
       </div>
-      <nav class="nav-links" aria-label="Navegação do manual">
-        <a href="#infografico">Infográfico</a>
-        <a href="#logica">Lógica</a>
-        <a href="#ferramentas">Ferramentas</a>
-        <a href="#controles">Controles</a>
-        <a href="./index.html" class="primary">Abrir Jogo</a>
-      </nav>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi-label">Fase</div>
+          <div class="kpi-val accent" id="kpiYear">Ano 1</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Orçamento</div>
+          <div class="kpi-val ok" id="kpiBudget">R$ 360k</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Equipes</div>
+          <div class="kpi-val" id="kpiLives">3</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Pontos</div>
+          <div class="kpi-val" id="kpiScore" style="color:var(--reurb)">0</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn" id="btnFullscreen" aria-label="Tela cheia" title="Alternar tela cheia">⛶</button>
+        <button class="btn" id="btnPause" aria-label="Pausar">P</button>
+        <button class="btn" id="btnRules" aria-label="Diretrizes">?</button>
+        <button class="btn" id="btnReset" aria-label="Reiniciar">↺</button>
+      </div>
     </header>
 
-    <section class="card" id="infografico">
-      <h2>Infográfico de Operação</h2>
-      <div class="infographic-wrap">
-        <img src="manual-infografico.jpg" alt="Infográfico do manual de instruções do jogo Reurb Invaders Mogi das Cruzes — SMHSRF" />
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+      <div class="stage-wrap" id="stageWrap">
+        <canvas id="gameCanvas"></canvas>
       </div>
-      <p class="infographic-caption">
-        infografico do jogo.
-      </p>
-    </section>
 
-    <section class="card" id="logica">
-      <h2>1. Lógica do Jogo e Base Legal</h2>
-      <p>
-        O jogo adapta a mecânica clássica do <em>Space Invaders</em> para a rotina da
-        <strong>Secretaria Municipal de Habitação e Regularização Fundiária (SMHSRF)</strong> de Mogi das Cruzes sob a
-        <strong>Lei nº 13.465/2017</strong> (Reurb).
-      </p>
-      <ul>
-        <li><strong>Mandato de 4 fases (Anos 1 a 4):</strong> cada onda representa um ano de gestão, com aumento progressivo de densidade, velocidade e pressão sobre o território.</li>
-        <li><strong>Marco temporal e consolidação:</strong> os escudos/zonas verdes representam núcleos consolidados (pré-22/12/2016) e os azuis, APPs ou áreas de risco geotécnico.</li>
-        <li><strong>Enquadramento e responsabilidade (Art. 14, § 3º):</strong> <strong>Grileiros / Loteadores</strong> (vermelho) exigem mais acertos e recuperam mais verba ao serem autuados; <strong>Invasões recentes</strong> (âmbar) pedem fiscalização ou prevenção.</li>
-        <li><strong>Intersetorialidade com burocracia:</strong> o <strong>Convênio Intersetorial</strong> (roxo) atravessa o topo da tela e libera fôlego orçamentário quando interceptado.</li>
-      </ul>
-    </section>
+      <aside class="sidebar">
+        <div>
+          <div class="sec-title">Despacho</div>
+          <button class="tool-card active" data-tool="1" id="tool1" title="[1] Fiscalização / Embargo">
+            <div class="tool-head">
+              <span class="tool-label-full">[1] Fiscalização</span>
+              <span class="tool-label-short" style="color:var(--accent)">1·F</span>
+              <span class="tool-cost-full">R$ 2k</span>
+            </div>
+            <div class="tool-meta">Tiro único • Cadência rápida</div>
+            <div class="cd-bar"><div class="cd-fill" id="cd1" style="width:100%"></div></div>
+          </button>
 
-    <section class="card">
-      <h2>2. Economia, Custos e Dificuldades Preservadas</h2>
-      <div class="grid-2">
-        <div class="mini-card">
-          <h3>Orçamento e Repasses</h3>
-          <p>Orçamento inicial de <strong>R$ 360k</strong>, com repasses ao fim de cada ano (<strong>R$ 95k → R$ 110k → R$ 125k → R$ 140k</strong>).</p>
+          <button class="tool-card" data-tool="2" id="tool2" title="[2] Demolição / Reintegração (Salva Tripla)">
+            <div class="tool-head">
+              <span class="tool-label-full">[2] Demolição</span>
+              <span class="tool-label-short" style="color:var(--danger)">2·D</span>
+              <span class="tool-cost-full">R$ 8k</span>
+            </div>
+            <div class="tool-meta">Salva tripla • Alto impacto</div>
+            <div class="cd-bar"><div class="cd-fill" id="cd2" style="width:100%;background:var(--danger)"></div></div>
+          </button>
+
+          <button class="tool-card" data-tool="3" id="tool3" title="[3] Educação / Prevenção">
+            <div class="tool-head">
+              <span class="tool-label-full">[3] Educação</span>
+              <span class="tool-label-short" style="color:var(--ok)">3·E</span>
+              <span class="tool-cost-full">R$ 4k</span>
+            </div>
+            <div class="tool-meta">Pulso duplo • Reduz avanço</div>
+            <div class="cd-bar"><div class="cd-fill" id="cd3" style="width:100%;background:var(--ok)"></div></div>
+          </button>
         </div>
-        <div class="mini-card">
-          <h3>Retorno e Passivo</h3>
-          <p>Autuar grileiros recupera <strong>R$ 22k</strong> e embargos <strong>R$ 8k</strong>. Demolição onde cabia embargo gera passivo de <strong>-R$ 5k</strong>.</p>
+
+        <div class="policies-block">
+          <div class="sec-title">Políticas Ativas</div>
+          <div class="policies-list" id="policiesList"></div>
         </div>
-        <div class="mini-card">
-          <h3>Condições de Derrota</h3>
-          <p>Esgotar as <strong>3 equipes/vidas</strong> ou deixar a formação romper o perímetro inferior encerra o mandato.</p>
+
+        <div class="legend-block">
+          <div class="sec-title">Camadas GIS</div>
+          <div class="legend-item"><span class="dot" style="background:#22c55e"></span>Consolidado &lt;2016</div>
+          <div class="legend-item"><span class="dot" style="background:#38bdf8"></span>APP / Risco</div>
+          <div class="legend-item"><span class="dot" style="background:#f59e0b"></span>Invasão</div>
+          <div class="legend-item"><span class="dot" style="background:#ef4444"></span>Grileiro (Art. 14)</div>
+          <div class="legend-item"><span class="dot" style="background:#a78bfa"></span>Convênio</div>
         </div>
+
+        <div class="log-block" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+          <div class="sec-title">Registro</div>
+          <div class="log-box" id="logBox"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- BOTTOM BAR -->
+    <footer class="bottombar">
+      <div id="statusMsg">←/→ ou A/D mover • 1/2/3 ferramenta • Espaço despachar • P pausar</div>
+      <div class="touch-controls">
+        <button class="btn" id="tLeft" aria-label="Esquerda">◀</button>
+        <button class="btn" id="tRight" aria-label="Direita">▶</button>
+        <button class="btn primary" id="tFire" aria-label="Despachar">⚡</button>
+        <button class="btn" id="tFullscreen" aria-label="Tela cheia">⛶</button>
       </div>
-    </section>
-
-    <section class="card" id="ferramentas">
-      <h2>3. Ferramentas de Despacho</h2>
-      <table>
-        <thead>
-          <tr><th>Tecla / Botão</th><th>Ferramenta</th><th>Custo</th><th>Papel Tático</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><kbd>1</kbd></td><td><strong>Fiscalização / Embargo</strong></td><td>R$ 2k</td><td>Cadência rápida para conter invasões iniciais.</td></tr>
-          <tr><td><kbd>2</kbd></td><td><strong>Demolição / Reintegração</strong></td><td>R$ 12k</td><td>Alto impacto, com <em>cooldown</em> longo e risco de passivo se mal empregada.</td></tr>
-          <tr><td><kbd>3</kbd></td><td><strong>Educação / Prevenção</strong></td><td>R$ 4k</td><td>Pulso que desacelera o avanço da formação e ajuda a conter ocupações.</td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <section class="card" id="controles">
-      <h2>4. Controles Principais</h2>
-      <ul>
-        <li><strong>Deslocamento:</strong> <kbd>←</kbd> / <kbd>→</kbd> ou <kbd>A</kbd> / <kbd>D</kbd> (no touch, <code>◀</code> e <code>▶</code>).</li>
-        <li><strong>Troca de ferramenta:</strong> <kbd>1</kbd>, <kbd>2</kbd> ou <kbd>3</kbd> (ou clique nos cartões/pílulas).</li>
-        <li><strong>Despachar / Atirar:</strong> <kbd>Espaço</kbd> (ou botão <code>DESPACHAR</code> / <code>TIRO</code>).</li>
-        <li><strong>Pausar:</strong> <kbd>P</kbd> (ou botão de pausa no topo).</li>
-      </ul>
-      <div class="callout">
-        <strong>Dica rápida:</strong> priorize <strong>Fiscalização [1]</strong> nas laterais, use <strong>Educação [3]</strong> quando o pelotão acelerar e reserve <strong>Demolição [2]</strong> para alvos resistentes.
-      </div>
-    </section>
-
-    <footer>Manual de Instruções • SMHSRF • Reurb Invaders / Reurb Tático — Compatível com GitHub Pages</footer>
+    </footer>
   </div>
+
+  <!-- MODAL -->
+  <div class="overlay" id="modalOverlay">
+    <div class="modal">
+      <h2 id="modalTitle">Reurb Invaders - Mogi das Cruzes</h2>
+      <p id="modalBody">
+        Simulador infinito inspirado no <em>Space Invaders</em>, adaptado à <strong>Lei nº 13.465/2017</strong>.
+        Após o Ano 4, o mandato entra em <strong>Governança Contínua</strong> (fases infinitas) com políticas desbloqueáveis por pontuação.
+      </p>
+      <ul id="modalList">
+        <li><strong>Gate de fase:</strong> ao concluir cada fase, um balanço é exibido e você decide quando iniciar a próxima.</li>
+        <li><strong>Demolição reforçada:</strong> orçamento reduzido para <strong>R$ 8k</strong> e salva <strong>tripla</strong> de projéteis.</li>
+        <li><strong>Políticas públicas:</strong> conquiste bônus de recuperação, recarga e proteção de APPs conforme sua pontuação.</li>
+      </ul>
+      <div class="modal-footer">
+        <button class="btn primary" id="modalStart">Iniciar Fase 1</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const LOGICAL_W = 1280;
+      const LOGICAL_H = 720;
+
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const stageWrap = document.getElementById('stageWrap');
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(LOGICAL_W * dpr);
+        canvas.height = Math.round(LOGICAL_H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const wrapW = stageWrap.clientWidth;
+        const wrapH = stageWrap.clientHeight;
+        const targetRatio = LOGICAL_W / LOGICAL_H;
+        let w = wrapW;
+        let h = w / targetRatio;
+        if (h > wrapH) {
+          h = wrapH;
+          w = h * targetRatio;
+        }
+        canvas.style.width = `${Math.floor(w)}px`;
+        canvas.style.height = `${Math.floor(h)}px`;
+      }
+
+      const resizeObserver = new ResizeObserver(resizeCanvas);
+      resizeObserver.observe(stageWrap);
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      const BASE_TOOLS = {
+        1: { name: 'Fiscalização', cost: 2000, cooldown: 0.25, speed: 740, damage: 1, color: '#38bdf8' },
+        2: { name: 'Demolição', cost: 8000, cooldown: 1.35, speed: 620, damage: 3, color: '#ef4444' },
+        3: { name: 'Educação', cost: 4000, cooldown: 0.92, speed: 520, damage: 0, color: '#22c55e' }
+      };
+
+      const POLICIES = [
+        { id: 'cadastro', label: 'Cadastro Digital', pts: 15, desc: '+15% recuperação financeira' },
+        { id: 'frota', label: 'Frota Compartilhada', pts: 35, desc: '-25% recarga de Demolição' },
+        { id: 'mutirao', label: 'Mutirão Art. 14', pts: 60, desc: 'Sem passivo em Demolição' },
+        { id: 'defesa', label: 'Defesa Civil+', pts: 95, desc: 'Escudos recuperam +3 HP entre fases' }
+      ];
+
+      const SPECIAL_TIERS = [
+        { key: 'ciano', label: 'Repasse Ciano', value: 15000, color: '#38bdf8', duration: 3.5 },
+        { key: 'ouro', label: 'Repasse Ouro', value: 30000, color: '#f59e0b', duration: 4.5 },
+        { key: 'roxo', label: 'Repasse Roxo', value: 50000, color: '#a855f7', duration: 5.5 }
+      ];
+
+      function grantTeam(amount, reason) {
+        if (state.lives >= state.maxLives) {
+          addLog(`Equipe no teto (${state.maxLives}/${state.maxLives}) — ${reason}.`, 'warn');
+          return false;
+        }
+        const prev = state.lives;
+        state.lives = Math.min(state.maxLives, state.lives + amount);
+        addLog(`Equipe reforçada (${prev} → ${state.lives}/${state.maxLives}): ${reason}.`, 'ok');
+        return true;
+      }
+
+      function checkTeamMilestones() {
+        const nextMilestone = Math.floor(state.points / 40);
+        if (nextMilestone > state.teamMilestone) {
+          state.teamMilestone = nextMilestone;
+          grantTeam(1, `marco de ${nextMilestone * 40} pts`);
+        }
+      }
+
+      function getPhaseConfig(phase) {
+        const baseLabels = [
+          'Ano 1 — Diagnóstico e Cadastro',
+          'Ano 2 — Pressão em APPs',
+          'Ano 3 — Parcelamento Clandestino',
+          'Ano 4 — Consolidação & Fechamento'
+        ];
+        const label = phase <= 4
+          ? baseLabels[phase - 1]
+          : `Ciclo Infinito — Fase ${phase} (Governança Contínua)`;
+
+        const rows = Math.min(7, 4 + Math.floor((phase - 1) / 2));
+        const cols = Math.min(11, 9 + Math.floor((phase - 1) / 2));
+        const speed = Math.min(96, 34 + (phase - 1) * 7);
+        const fireInterval = Math.max(0.48, 1.55 * Math.pow(0.89, phase - 1));
+        const budgetGrant = 95000 + (phase - 1) * 18000;
+        const extraHp = Math.floor((phase - 1) / 3);
+        return { phase, label, rows, cols, speed, fireInterval, budgetGrant, extraHp };
+      }
+
+      const state = {
+        running: false,
+        paused: false,
+        awaitingNextPhase: false,
+        gameOver: false,
+        phase: 1,
+        budget: 360000,
+        lives: 3,
+        maxLives: 5,
+        points: 0,
+        teamMilestone: 0,
+        twinFiscalTimer: 0,
+        unlockedPolicies: new Set(),
+        activeTool: 1,
+        cooldowns: { 1: 0, 2: 0, 3: 0 },
+        player: { x: LOGICAL_W / 2, y: LOGICAL_H - 58, w: 68, h: 24, speed: 430 },
+        keys: { left: false, right: false, fire: false },
+        shots: [],
+        enemyShots: [],
+        invaders: [],
+        invDir: 1,
+        enemyFireTimer: 1.2,
+        zones: [],
+        interagency: null,
+        interSpawnTimer: 4.5,
+        slowTimer: 0,
+        particles: [],
+        lastTime: 0
+      };
+
+      const logBox = document.getElementById('logBox');
+      function addLog(msg, cls = '') {
+        const div = document.createElement('div');
+        div.className = `log-line ${cls}`;
+        div.textContent = msg;
+        logBox.prepend(div);
+        while (logBox.children.length > 35) logBox.removeChild(logBox.lastChild);
+      }
+
+      function formatK(val) {
+        return `R$ ${Math.round(val / 1000)}k`;
+      }
+
+      function getToolCooldown(id) {
+        const base = BASE_TOOLS[id].cooldown;
+        if (id === 2 && state.unlockedPolicies.has('frota')) return base * 0.75;
+        return base;
+      }
+
+      function renderPolicies() {
+        const box = document.getElementById('policiesList');
+        box.innerHTML = '';
+        for (const p of POLICIES) {
+          const unlocked = state.unlockedPolicies.has(p.id);
+          const span = document.createElement('span');
+          span.className = `policy-pill ${unlocked ? '' : 'locked'}`;
+          span.title = `${p.desc} (${p.pts} pts)`;
+          span.textContent = unlocked ? `✓ ${p.label}` : `${p.pts}pt ${p.label}`;
+          box.appendChild(span);
+        }
+      }
+
+      function checkPolicies() {
+        let newly = [];
+        for (const p of POLICIES) {
+          if (state.points >= p.pts && !state.unlockedPolicies.has(p.id)) {
+            state.unlockedPolicies.add(p.id);
+            newly.push(p.label);
+            addLog(`Política ativada: ${p.label} (${p.desc}).`, 'ok');
+          }
+        }
+        if (newly.length) renderPolicies();
+        return newly;
+      }
+
+      function updateHUD() {
+        document.getElementById('kpiYear').textContent = `Fase ${state.phase}`;
+        const bEl = document.getElementById('kpiBudget');
+        bEl.textContent = formatK(state.budget);
+        bEl.className = 'kpi-val ' + (state.budget < 45000 ? 'danger' : state.budget < 120000 ? 'warn' : 'ok');
+        const livesEl = document.getElementById('kpiLives');
+        livesEl.textContent = `${state.lives}/${state.maxLives}`;
+        livesEl.className = 'kpi-val ' + (state.lives <= 1 ? 'danger' : state.lives >= state.maxLives ? 'ok' : '');
+        const fMeta = document.querySelector('#tool1 .tool-meta');
+        if (fMeta) {
+          fMeta.textContent = state.twinFiscalTimer > 0
+            ? `Duplo ativo (${state.twinFiscalTimer.toFixed(1)}s) • Cadência rápida`
+            : 'Tiro único • Cadência rápida';
+        }
+        document.getElementById('kpiScore').textContent = String(state.points);
+
+        [1, 2, 3].forEach(id => {
+          const cd = getToolCooldown(id);
+          const pct = Math.max(0, Math.min(100, (1 - state.cooldowns[id] / cd) * 100));
+          document.getElementById(`cd${id}`).style.width = `${pct}%`;
+          document.getElementById(`tool${id}`).classList.toggle('active', state.activeTool === id);
+        });
+      }
+
+      function buildZones() {
+        state.zones = [];
+        const count = 4;
+        const zoneW = 164;
+        const gap = (LOGICAL_W - 220 - count * zoneW) / (count - 1);
+        const startX = 110;
+        for (let i = 0; i < count; i++) {
+          const isApp = i % 2 === 1;
+          state.zones.push({
+            x: startX + i * (zoneW + gap),
+            y: LOGICAL_H - 165,
+            w: zoneW,
+            h: 44,
+            hp: isApp ? 8 : 10,
+            maxHp: isApp ? 8 : 10,
+            type: isApp ? 'app' : 'consolidated',
+            label: isApp ? 'APP / RISCO' : 'CONSOLIDADO <2016'
+          });
+        }
+      }
+
+      function buildWave(phase) {
+        const cfg = getPhaseConfig(phase);
+        state.invaders = [];
+        state.invDir = 1;
+        state.shots = [];
+        state.enemyShots = [];
+
+        const cellW = Math.min(92, Math.floor((LOGICAL_W - 140) / cfg.cols));
+        const cellH = 42;
+        const totalW = cfg.cols * cellW;
+        const startX = (LOGICAL_W - totalW) / 2 + 10;
+        const startY = 114;
+
+        for (let r = 0; r < cfg.rows; r++) {
+          for (let c = 0; c < cfg.cols; c++) {
+            const isGrileria = r === 0;
+            const hp = (isGrileria ? 3 : 2) + cfg.extraHp;
+            let specialTier = null;
+            const roll = Math.random();
+            if (isGrileria && roll < 0.16) {
+              specialTier = Math.random() < 0.45 ? SPECIAL_TIERS[2] : SPECIAL_TIERS[1];
+            } else if (!isGrileria && roll < 0.09) {
+              specialTier = Math.random() < 0.75 ? SPECIAL_TIERS[0] : SPECIAL_TIERS[1];
+            }
+            state.invaders.push({
+              x: startX + c * cellW,
+              y: startY + r * cellH,
+              w: Math.min(64, cellW - 14),
+              h: 28,
+              hp,
+              maxHp: hp,
+              type: isGrileria ? 'grileiro' : 'invasao',
+              educableTurns: 0,
+              specialTier
+            });
+          }
+        }
+        addLog(`${cfg.label} iniciado.`, 'ok');
+      }
+
+      function resetGame() {
+        state.running = false;
+        state.paused = false;
+        state.awaitingNextPhase = false;
+        state.gameOver = false;
+        state.phase = 1;
+        state.budget = 360000;
+        state.lives = 3;
+        state.maxLives = 5;
+        state.points = 0;
+        state.teamMilestone = 0;
+        state.twinFiscalTimer = 0;
+        state.unlockedPolicies.clear();
+        state.activeTool = 1;
+        state.cooldowns = { 1: 0, 2: 0, 3: 0 };
+        state.player.x = LOGICAL_W / 2;
+        state.interagency = null;
+        state.interSpawnTimer = 4.5;
+        state.slowTimer = 0;
+        state.particles = [];
+        logBox.innerHTML = '';
+        renderPolicies();
+        buildZones();
+        buildWave(1);
+        updateHUD();
+      }
+
+      function spawnParticles(x, y, color, n = 10) {
+        for (let i = 0; i < n; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 40 + Math.random() * 140;
+          state.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 0.45 + Math.random() * 0.25,
+            color
+          });
+        }
+      }
+
+      function fireTool() {
+        if (!state.running || state.paused || state.awaitingNextPhase || state.gameOver) return;
+        const id = state.activeTool;
+        const tool = BASE_TOOLS[id];
+        if (state.cooldowns[id] > 0) return;
+        if (state.budget < tool.cost) {
+          addLog(`Sem orçamento para ${tool.name} (${formatK(tool.cost)}).`, 'danger');
+          return;
+        }
+        state.budget -= tool.cost;
+        state.cooldowns[id] = getToolCooldown(id);
+
+        if (id === 2) {
+          // Multi-shot spread for Demolição
+          [-18, 0, 18].forEach((offsetX, idx) => {
+            state.shots.push({
+              x: state.player.x + offsetX,
+              y: state.player.y - 16,
+              toolId: id,
+              vx: (idx - 1) * 75,
+              vy: -tool.speed,
+              damage: tool.damage,
+              color: tool.color
+            });
+          });
+        } else if (id === 1) {
+          if (state.twinFiscalTimer > 0) {
+            [-10, 10].forEach(offsetX => {
+              state.shots.push({
+                x: state.player.x + offsetX,
+                y: state.player.y - 16,
+                toolId: id,
+                vx: 0,
+                vy: -tool.speed,
+                damage: tool.damage,
+                color: '#7dd3fc'
+              });
+            });
+          } else {
+            state.shots.push({
+              x: state.player.x,
+              y: state.player.y - 16,
+              toolId: id,
+              vx: 0,
+              vy: -tool.speed,
+              damage: tool.damage,
+              color: tool.color
+            });
+          }
+        } else {
+          // Dual pulse for Educação
+          [-12, 12].forEach(offsetX => {
+            state.shots.push({
+              x: state.player.x + offsetX,
+              y: state.player.y - 16,
+              toolId: id,
+              vx: (offsetX < 0 ? -1 : 1) * 35,
+              vy: -tool.speed,
+              damage: tool.damage,
+              color: tool.color
+            });
+          });
+        }
+        updateHUD();
+      }
+
+      function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
+        return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+      }
+
+      function update(dt) {
+        [1, 2, 3].forEach(id => {
+          if (state.cooldowns[id] > 0) state.cooldowns[id] = Math.max(0, state.cooldowns[id] - dt);
+        });
+        if (state.slowTimer > 0) state.slowTimer = Math.max(0, state.slowTimer - dt);
+        if (state.twinFiscalTimer > 0) state.twinFiscalTimer = Math.max(0, state.twinFiscalTimer - dt);
+
+        let move = 0;
+        if (state.keys.left) move -= 1;
+        if (state.keys.right) move += 1;
+        state.player.x += move * state.player.speed * dt;
+        state.player.x = Math.max(52, Math.min(LOGICAL_W - 52, state.player.x));
+        if (state.keys.fire) fireTool();
+
+        // Interagency convoy
+        if (!state.interagency) {
+          state.interSpawnTimer -= dt;
+          if (state.interSpawnTimer <= 0) {
+            state.interagency = { x: -180, y: 52, w: 170, h: 26, vx: 112, hp: 2 };
+          }
+        } else {
+          state.interagency.x += state.interagency.vx * dt;
+          if (state.interagency.x > LOGICAL_W + 200) {
+            state.interagency = null;
+            state.interSpawnTimer = 8;
+          }
+        }
+
+        const recoveryMult = state.unlockedPolicies.has('cadastro') ? 1.15 : 1;
+
+        for (let i = state.shots.length - 1; i >= 0; i--) {
+          const s = state.shots[i];
+          s.x += (s.vx || 0) * dt;
+          s.y += s.vy * dt;
+          if (s.y < 32 || s.x < 0 || s.x > LOGICAL_W) { state.shots.splice(i, 1); continue; }
+
+          if (state.interagency && rectsOverlap(s.x - 4, s.y - 10, 8, 18, state.interagency.x, state.interagency.y, state.interagency.w, state.interagency.h)) {
+            state.interagency.hp -= Math.max(1, s.damage);
+            spawnParticles(s.x, s.y, '#a78bfa', 10);
+            state.shots.splice(i, 1);
+            if (state.interagency.hp <= 0) {
+              const grant = Math.round(65000 * recoveryMult);
+              state.budget += grant;
+              state.points += 5;
+              checkPolicies();
+              checkTeamMilestones();
+              grantTeam(1, 'convênio intersetorial');
+              addLog(`Convênio liberado (+${formatK(grant)}).`, 'ok');
+              state.interagency = null;
+              state.interSpawnTimer = 8.5;
+            }
+            continue;
+          }
+
+          let hit = false;
+          for (let j = state.invaders.length - 1; j >= 0; j--) {
+            const inv = state.invaders[j];
+            if (rectsOverlap(s.x - 4, s.y - 10, 8, 18, inv.x, inv.y, inv.w, inv.h)) {
+              hit = true;
+              if (s.toolId === 3) {
+                state.slowTimer = 3.2;
+                inv.educableTurns += 1;
+                spawnParticles(inv.x + inv.w / 2, inv.y + inv.h / 2, '#22c55e', 8);
+                if (inv.educableTurns >= 2 && inv.type === 'invasao') {
+                  state.invaders.splice(j, 1);
+                  state.points += 1;
+                  checkPolicies();
+                  addLog('Ocupação contida via prevenção.', 'ok');
+                }
+              } else {
+                if (s.toolId === 2 && inv.type === 'invasao' && inv.hp > 1 && !state.unlockedPolicies.has('mutirao')) {
+                  state.budget = Math.max(0, state.budget - 3000);
+                  addLog('Passivo reduzido: demolição em invasão (-R$ 3k).', 'warn');
+                }
+                inv.hp -= s.damage;
+                spawnParticles(s.x, s.y, s.color, 9);
+                if (inv.hp <= 0) {
+                  let recovery = Math.round((inv.type === 'grileiro' ? 22000 : 8000) * recoveryMult);
+                  if (s.toolId === 1 && inv.specialTier) {
+                    const extra = Math.round(inv.specialTier.value * recoveryMult);
+                    recovery += extra;
+                    state.twinFiscalTimer = Math.max(state.twinFiscalTimer, inv.specialTier.duration);
+                    spawnParticles(inv.x + inv.w / 2, inv.y + inv.h / 2, inv.specialTier.color, 18);
+                    addLog(`${inv.specialTier.label} (+${formatK(extra)}) + Fiscalização dupla (${inv.specialTier.duration}s)!`, 'ok');
+                  }
+                  state.budget += recovery;
+                  state.points += inv.type === 'grileiro' ? 2 : 1;
+                  checkPolicies();
+                  checkTeamMilestones();
+                  state.invaders.splice(j, 1);
+                }
+              }
+              break;
+            }
+          }
+          if (hit) state.shots.splice(i, 1);
+        }
+
+        const cfg = getPhaseConfig(state.phase);
+        const remainingRatio = Math.max(0.35, state.invaders.length / Math.max(1, cfg.rows * cfg.cols));
+        const speedMult = (1 / remainingRatio) * (state.slowTimer > 0 ? 0.55 : 1);
+        const dx = state.invDir * cfg.speed * speedMult * dt;
+
+        let edgeHit = false;
+        for (const inv of state.invaders) {
+          inv.x += dx;
+          if (inv.x < 36 || inv.x + inv.w > LOGICAL_W - 36) edgeHit = true;
+        }
+        if (edgeHit) {
+          state.invDir *= -1;
+          for (const inv of state.invaders) {
+            inv.y += 22;
+            if (inv.y + inv.h >= state.player.y - 14) {
+              triggerGameOver('Invasões romperam o perímetro urbano.');
+              return;
+            }
+          }
+        }
+
+        state.enemyFireTimer -= dt;
+        if (state.enemyFireTimer <= 0 && state.invaders.length > 0) {
+          state.enemyFireTimer = cfg.fireInterval * (0.7 + Math.random() * 0.6);
+          const shooter = state.invaders[Math.floor(Math.random() * state.invaders.length)];
+          state.enemyShots.push({ x: shooter.x + shooter.w / 2, y: shooter.y + shooter.h, vy: 230 + state.phase * 18 });
+        }
+
+        for (let i = state.enemyShots.length - 1; i >= 0; i--) {
+          const es = state.enemyShots[i];
+          es.y += es.vy * dt;
+          if (es.y > LOGICAL_H - 20) { state.enemyShots.splice(i, 1); continue; }
+
+          let absorbed = false;
+          for (const z of state.zones) {
+            if (z.hp > 0 && rectsOverlap(es.x - 4, es.y - 8, 8, 14, z.x, z.y, z.w, z.h)) {
+              z.hp -= 1;
+              absorbed = true;
+              const isApp = z.type === 'app';
+              const basePenalty = isApp ? 4500 : 2500;
+              const severity = 1 + (z.maxHp - z.hp) / z.maxHp;
+              const penalty = Math.round(basePenalty * severity);
+              state.budget = Math.max(0, state.budget - penalty);
+              const isDanger = z.hp <= z.maxHp * 0.25;
+              spawnParticles(es.x, es.y, isDanger ? '#ef4444' : (isApp ? '#38bdf8' : '#22c55e'), 6);
+              addLog(
+                `Impacto em ${isApp ? 'APP/Risco' : 'Consolidado'} (-${formatK(penalty)}).`,
+                isApp ? 'danger' : 'warn'
+              );
+              break;
+            }
+          }
+          if (absorbed) { state.enemyShots.splice(i, 1); continue; }
+
+          if (rectsOverlap(es.x - 4, es.y - 8, 8, 14, state.player.x - state.player.w / 2, state.player.y - state.player.h / 2, state.player.w, state.player.h)) {
+            state.enemyShots.splice(i, 1);
+            state.lives -= 1;
+            spawnParticles(state.player.x, state.player.y, '#ef4444', 18);
+            addLog('Equipe atingida por conflito fundiário.', 'danger');
+            if (state.lives <= 0) {
+              triggerGameOver('Equipes de fiscalização esgotadas.');
+              return;
+            }
+          }
+        }
+
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+          if (p.life <= 0) state.particles.splice(i, 1);
+        }
+
+        // Phase completion -> manual gate before next phase
+        if (state.invaders.length === 0) {
+          const bonusPts = state.zones.filter(z => z.type === 'consolidated' && z.hp > 0).length * 4;
+          state.points += bonusPts;
+          const newly = checkPolicies();
+          checkTeamMilestones();
+          if (state.phase % 2 === 0) grantTeam(1, `fechamento da Fase ${state.phase}`);
+          state.budget += cfg.budgetGrant;
+          const repair = state.unlockedPolicies.has('defesa') ? 3 : 2;
+          state.zones.forEach(z => { z.hp = Math.min(z.maxHp, z.hp + repair); });
+
+          state.running = false;
+          state.awaitingNextPhase = true;
+          updateHUD();
+
+          document.getElementById('modalTitle').textContent = `Fase ${state.phase} Concluída`;
+          document.getElementById('modalBody').textContent =
+            `Repasse de +${formatK(cfg.budgetGrant)} creditado • Bônus de consolidação: +${bonusPts} pts • Orçamento atual: ${formatK(state.budget)}.`;
+          document.getElementById('modalList').innerHTML = newly.length
+            ? `<li><strong>Novas políticas ativadas:</strong> ${newly.join(', ')}.</li>`
+            : `<li>Escudos reparados em +${repair} HP. Revise sua estratégia antes de avançar.</li>`;
+          document.getElementById('modalStart').textContent = `Avançar para Fase ${state.phase + 1}`;
+          document.getElementById('modalOverlay').classList.remove('hidden');
+        }
+
+        updateHUD();
+      }
+
+      function triggerGameOver(reason) {
+        state.running = false;
+        state.gameOver = true;
+        document.getElementById('modalTitle').textContent = `Encerrado na Fase ${state.phase}`;
+        document.getElementById('modalBody').textContent =
+          `${reason} Pontuação: ${state.points} pts • Orçamento: ${formatK(state.budget)}.`;
+        document.getElementById('modalList').innerHTML =
+          '<li>Reinicie o ciclo para testar novas combinações de políticas e despachos.</li>';
+        document.getElementById('modalStart').textContent = 'Reiniciar Ciclo (Fase 1)';
+        document.getElementById('modalOverlay').classList.remove('hidden');
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+        ctx.fillStyle = '#081018';
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x <= LOGICAL_W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, LOGICAL_H); ctx.stroke(); }
+        for (let y = 0; y <= LOGICAL_H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(LOGICAL_W, y); ctx.stroke(); }
+
+        const cfg = getPhaseConfig(state.phase);
+        ctx.fillStyle = 'rgba(15, 25, 38, 0.9)';
+        ctx.fillRect(0, 0, LOGICAL_W, 34);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 12px ui-sans-serif, system-ui, sans-serif';
+        ctx.fillText(`SETOR: ${cfg.label.toUpperCase()}`, 16, 22);
+        if (state.twinFiscalTimer > 0) {
+          ctx.fillStyle = '#7dd3fc';
+          ctx.fillText(`FISCAL DUPLA (${state.twinFiscalTimer.toFixed(1)}s)`, LOGICAL_W - 430, 22);
+        }
+        if (state.slowTimer > 0) {
+          ctx.fillStyle = '#4ade80';
+          ctx.fillText(`EDUCAÇÃO ATIVA (${state.slowTimer.toFixed(1)}s)`, LOGICAL_W - 220, 22);
+        }
+
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.35)';
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath(); ctx.moveTo(24, state.player.y - 24); ctx.lineTo(LOGICAL_W - 24, state.player.y - 24); ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (state.interagency) {
+          const ia = state.interagency;
+          ctx.fillStyle = 'rgba(167, 139, 250, 0.22)';
+          ctx.strokeStyle = '#a78bfa';
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(ia.x, ia.y, ia.w, ia.h);
+          ctx.strokeRect(ia.x, ia.y, ia.w, ia.h);
+          ctx.fillStyle = '#ede9fe';
+          ctx.font = '700 11px ui-sans-serif, system-ui, sans-serif';
+          ctx.fillText('CONVÊNIO INTERSETORIAL', ia.x + 12, ia.y + 17);
+        }
+
+        const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.012);
+        for (const z of state.zones) {
+          if (z.hp <= 0) continue;
+          const isDanger = z.hp <= z.maxHp * 0.25;
+          const alpha = isDanger
+            ? 0.28 + 0.28 * pulse
+            : 0.16 + 0.35 * (z.hp / z.maxHp);
+          ctx.fillStyle = isDanger
+            ? `rgba(239, 68, 68, ${alpha})`
+            : (z.type === 'app' ? `rgba(56, 189, 248, ${alpha})` : `rgba(34, 197, 94, ${alpha})`);
+          ctx.strokeStyle = isDanger ? '#ef4444' : (z.type === 'app' ? '#38bdf8' : '#22c55e');
+          ctx.lineWidth = isDanger ? 2.6 : 1.5;
+          ctx.fillRect(z.x, z.y, z.w, z.h);
+          ctx.strokeRect(z.x, z.y, z.w, z.h);
+          ctx.fillStyle = isDanger ? '#fecaca' : '#e2e8f0';
+          ctx.font = '700 11px ui-sans-serif, system-ui, sans-serif';
+          const tag = isDanger ? 'PERIGO! ' : '';
+          ctx.fillText(`${tag}${z.label} (${z.hp}/${z.maxHp})`, z.x + 10, z.y + 26);
+        }
+
+        for (const inv of state.invaders) {
+          const isGr = inv.type === 'grileiro';
+          ctx.fillStyle = isGr ? 'rgba(239, 68, 68, 0.25)' : 'rgba(245, 158, 11, 0.22)';
+          ctx.strokeStyle = inv.specialTier ? inv.specialTier.color : (isGr ? '#ef4444' : '#f59e0b');
+          ctx.lineWidth = inv.specialTier ? 2.4 : 1.5;
+          ctx.fillRect(inv.x, inv.y, inv.w, inv.h);
+          ctx.strokeRect(inv.x, inv.y, inv.w, inv.h);
+          if (inv.specialTier) {
+            ctx.fillStyle = inv.specialTier.color;
+            ctx.fillRect(inv.x + inv.w - 10, inv.y + 3, 7, 7);
+          }
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '700 10px ui-sans-serif, system-ui, sans-serif';
+          ctx.fillText(isGr ? 'GRILEIRO' : 'INVASÃO', inv.x + 6, inv.y + 13);
+          ctx.fillStyle = '#cbd5e1';
+          ctx.fillText(`HP ${inv.hp}`, inv.x + 6, inv.y + 24);
+        }
+
+        for (const s of state.shots) {
+          ctx.fillStyle = s.color;
+          ctx.fillRect(s.x - 2.5, s.y - 10, 5, 16);
+        }
+        for (const es of state.enemyShots) {
+          ctx.fillStyle = '#f87171';
+          ctx.fillRect(es.x - 2.5, es.y - 6, 5, 12);
+        }
+
+        const p = state.player;
+        ctx.fillStyle = '#0f2942';
+        ctx.strokeStyle = BASE_TOOLS[state.activeTool].color;
+        ctx.lineWidth = 2;
+        ctx.fillRect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h);
+        ctx.strokeRect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h);
+        ctx.fillStyle = '#e0f2fe';
+        ctx.font = '700 11px ui-sans-serif, system-ui, sans-serif';
+        ctx.fillText('SMHSRF-01', p.x - 31, p.y + 4);
+
+        for (const pt of state.particles) {
+          ctx.fillStyle = pt.color;
+          ctx.globalAlpha = Math.max(0, pt.life * 1.6);
+          ctx.fillRect(pt.x - 2, pt.y - 2, 4, 4);
+        }
+        ctx.globalAlpha = 1;
+
+        if (state.paused && state.running) {
+          ctx.fillStyle = 'rgba(7, 12, 18, 0.65)';
+          ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+          ctx.fillStyle = '#e6eef7';
+          ctx.font = '700 28px ui-sans-serif, system-ui, sans-serif';
+          ctx.fillText('OPERAÇÃO PAUSADA', LOGICAL_W / 2 - 145, LOGICAL_H / 2);
+        }
+      }
+
+      function loop(now) {
+        const dt = Math.min(0.05, (now - (state.lastTime || now)) / 1000);
+        state.lastTime = now;
+        if (state.running && !state.paused) update(dt);
+        draw();
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('keydown', e => {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') state.keys.left = true;
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') state.keys.right = true;
+        if (e.code === 'Space') { e.preventDefault(); state.keys.fire = true; fireTool(); }
+        if (e.code === 'Digit1') { state.activeTool = 1; updateHUD(); }
+        if (e.code === 'Digit2') { state.activeTool = 2; updateHUD(); }
+        if (e.code === 'Digit3') { state.activeTool = 3; updateHUD(); }
+        if (e.code === 'KeyP') togglePause();
+      });
+      window.addEventListener('keyup', e => {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') state.keys.left = false;
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') state.keys.right = false;
+        if (e.code === 'Space') state.keys.fire = false;
+      });
+
+      document.querySelectorAll('.tool-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTool = Number(btn.dataset.tool);
+          updateHUD();
+        });
+      });
+
+      function togglePause() {
+        if (!state.running) return;
+        state.paused = !state.paused;
+      }
+
+      document.getElementById('btnPause').addEventListener('click', togglePause);
+      document.getElementById('btnReset').addEventListener('click', () => {
+        resetGame();
+        state.running = true;
+        document.getElementById('modalOverlay').classList.add('hidden');
+      });
+      document.getElementById('btnRules').addEventListener('click', () => {
+        state.paused = true;
+        document.getElementById('modalTitle').textContent = 'Diretrizes — SMHSRF (Lei 13.465/2017)';
+        document.getElementById('modalBody').textContent =
+          'Fases infinitas com gate manual entre ondas. Demolição dispara salva tripla por R$ 8k. Desbloqueie políticas por pontuação.';
+        document.getElementById('modalList').innerHTML = POLICIES.map(p => `<li><strong>${p.label} (${p.pts} pts):</strong> ${p.desc}.</li>`).join('');
+        document.getElementById('modalStart').textContent = 'Continuar';
+        document.getElementById('modalOverlay').classList.remove('hidden');
+      });
+      document.getElementById('modalStart').addEventListener('click', () => {
+        if (state.gameOver) {
+          resetGame();
+        } else if (state.awaitingNextPhase) {
+          state.awaitingNextPhase = false;
+          state.phase += 1;
+          buildWave(state.phase);
+        }
+        state.running = true;
+        state.paused = false;
+        document.getElementById('modalOverlay').classList.add('hidden');
+      });
+
+      const bindHold = (id, key) => {
+        const el = document.getElementById(id);
+        el.addEventListener('pointerdown', () => { state.keys[key] = true; });
+        el.addEventListener('pointerup', () => { state.keys[key] = false; });
+        el.addEventListener('pointerleave', () => { state.keys[key] = false; });
+      };
+      bindHold('tLeft', 'left');
+      bindHold('tRight', 'right');
+      document.getElementById('tFire').addEventListener('pointerdown', fireTool);
+
+      const shellEl = document.querySelector('.app-shell');
+      const btnFs = document.getElementById('btnFullscreen');
+      const tFs = document.getElementById('tFullscreen');
+      let pseudoFullscreen = false;
+
+      function isFullscreenActive() {
+        return Boolean(
+          document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          pseudoFullscreen
+        );
+      }
+
+      function syncFullscreenUI() {
+        const active = isFullscreenActive();
+        shellEl.classList.toggle('pseudo-fullscreen', pseudoFullscreen);
+        const label = active ? '⛶×' : '⛶';
+        if (btnFs) {
+          btnFs.textContent = label;
+          btnFs.setAttribute('aria-pressed', String(active));
+        }
+        if (tFs) {
+          tFs.textContent = label;
+          tFs.setAttribute('aria-pressed', String(active));
+        }
+        requestAnimationFrame(resizeCanvas);
+      }
+
+      async function toggleFullscreen() {
+        const active = isFullscreenActive();
+        try {
+          if (!active) {
+            const req = shellEl.requestFullscreen || shellEl.webkitRequestFullscreen;
+            if (req) {
+              await req.call(shellEl);
+              pseudoFullscreen = false;
+            } else {
+              pseudoFullscreen = true;
+              addLog('Tela cheia ajustada no modo app (iOS/navegador sem Fullscreen API).', 'warn');
+            }
+          } else {
+            if (document.fullscreenElement && document.exitFullscreen) {
+              await document.exitFullscreen();
+            } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+              await document.webkitExitFullscreen();
+            }
+            pseudoFullscreen = false;
+          }
+        } catch (_err) {
+          pseudoFullscreen = !pseudoFullscreen;
+          addLog(
+            pseudoFullscreen
+              ? 'Modo tela cheia expandido ativado (fallback mobile).'
+              : 'Modo tela cheia expandido encerrado.',
+            'warn'
+          );
+        }
+        syncFullscreenUI();
+      }
+
+      document.addEventListener('fullscreenchange', syncFullscreenUI);
+      document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
+      if (btnFs) btnFs.addEventListener('click', toggleFullscreen);
+      if (tFs) tFs.addEventListener('click', toggleFullscreen);
+
+      resetGame();
+      syncFullscreenUI();
+      requestAnimationFrame(loop);
+    })();
+  </script>
 </body>
 </html>
