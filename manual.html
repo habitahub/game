@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Manual Prático — Reurb Invaders - Mogi das Cruzes</title>
+  <title>Guia do Jogador — Reurb Invaders: Mogi das Cruzes</title>
   <style>
     :root {
       --bg: #070c12;
@@ -11,352 +11,238 @@
       --card: #131f2e;
       --border: #23354a;
       --text: #e6eef7;
-      --muted: #94a3b8;
+      --muted: #9fb2c7;
       --accent: #38bdf8;
       --ok: #22c55e;
       --warn: #f59e0b;
       --danger: #ef4444;
       --reurb: #a78bfa;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
       background: var(--bg);
       color: var(--text);
       font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-      line-height: 1.55;
-      padding: 20px;
+      line-height: 1.65;
+      padding: 28px 18px 60px;
     }
-
-    .container {
-      max-width: 1080px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    header.hero {
-      background: linear-gradient(135deg, #0f1d2e 0%, #0b1420 100%);
+    .container { max-width: 920px; margin: 0 auto; }
+    header {
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 22px 24px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
+      border-radius: 14px;
+      padding: 26px 28px;
+      margin-bottom: 20px;
     }
-
     .badge {
       display: inline-block;
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.07em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--accent);
-      background: rgba(56, 189, 248, 0.14);
+      background: rgba(56, 189, 248, 0.12);
       border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 3px 8px;
-      border-radius: 999px;
-      margin-bottom: 8px;
+      border-radius: 6px;
+      padding: 3px 9px;
+      margin-bottom: 10px;
     }
-
-    h1 { font-size: clamp(22px, 3vw, 30px); font-weight: 800; }
-    .subtitle { color: var(--muted); font-size: 14px; margin-top: 4px; }
-
-    .hero-meta {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
+    h1 { font-size: clamp(24px, 3.2vw, 32px); margin-bottom: 8px; }
+    .lead { color: var(--muted); font-size: 15.5px; }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
     }
-    .pill {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 12px;
-      color: #cbd5e1;
-    }
-    .pill strong { color: var(--accent); }
-
-    section.card {
+    .quick-card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 20px 22px;
+      padding: 16px;
     }
-
-    section.card h2 {
+    .quick-card strong { display: block; color: var(--accent); margin-bottom: 4px; font-size: 14px; }
+    .quick-card span { color: #d6e2ef; font-size: 13.5px; }
+    section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 26px;
+      margin-bottom: 16px;
+    }
+    h2 {
       font-size: 19px;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .num {
-      display: inline-grid;
-      place-items: center;
-      width: 26px;
-      height: 26px;
-      border-radius: 7px;
-      background: rgba(56, 189, 248, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.4);
       color: var(--accent);
-      font-size: 13px;
-      font-weight: 800;
+      margin-bottom: 12px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border);
     }
-
-    p { color: #d6e2ef; font-size: 14px; }
-    ul { padding-left: 20px; margin-top: 8px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #d6e2ef; }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-
-    .tool-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-    }
-    .tool-box.f { border-top: 3px solid var(--accent); }
-    .tool-box.d { border-top: 3px solid var(--danger); }
-    .tool-box.e { border-top: 3px solid var(--ok); }
-    .tool-box h3 { font-size: 15px; margin-bottom: 4px; }
-    .tool-cost { font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 8px; }
-
-    .infographic-wrap {
-      background: #09111b;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      overflow-x: auto;
-    }
-
-    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    h3 { font-size: 15.5px; color: var(--ok); margin-bottom: 8px; }
+    ul, ol { padding-left: 22px; }
+    li { margin-bottom: 7px; color: #d6e2ef; }
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
+      margin: 12px 0 6px;
+      font-size: 14px;
     }
     th, td {
       border: 1px solid var(--border);
-      padding: 9px 12px;
+      padding: 11px 12px;
       text-align: left;
+      vertical-align: top;
     }
-    th { background: var(--card); color: var(--accent); font-weight: 700; }
-    td { background: #0b131e; color: #dbe7f3; }
-
+    th { background: var(--card); color: var(--text); font-weight: 700; }
+    td { background: rgba(19, 31, 46, 0.55); color: #d6e2ef; }
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .pill-blue { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .pill-red { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .pill-green { background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4); }
     .callout {
-      margin-top: 12px;
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.4);
+      background: rgba(34, 197, 94, 0.08);
+      border-left: 3px solid var(--ok);
       border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 13px;
-      color: #fecaca;
+      padding: 14px 16px;
+      margin-top: 12px;
     }
-
+    .tip {
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px 15px;
+      margin-top: 12px;
+      font-size: 14px;
+    }
     code {
-      background: #09111b;
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 4px;
-      padding: 1px 5px;
-      font-size: 12px;
-      color: #7dd3fc;
+      padding: 1px 6px;
+      font-size: 0.9em;
+      color: #bae6fd;
     }
-
-    @media print {
-      body { background: #fff; color: #111; padding: 0; }
-      section.card, header.hero, .tool-box, .infographic-wrap, td, th {
-        background: #fff;
-        color: #111;
-        border-color: #cbd5e1;
-      }
+    @media (max-width: 680px) {
+      table { display: block; overflow-x: auto; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <header class="hero">
-      <div>
-        <div class="badge">Lei nº 13.465/2017 • SMHSRF • Mogi das Cruzes</div>
-        <h1>Manual Prático — Reurb Invaders - Mogi das Cruzes</h1>
-        <div class="subtitle">Guia de operação, controles multitoque e desktop, recuperação orçamentária e áudio</div>
-      </div>
-      <div class="hero-meta">
-        <div class="pill">Equipes: <strong>3 a 5</strong></div>
-        <div class="pill">Ciclo: <strong>Infinito</strong></div>
-        <div class="pill">Áudio: <strong>Web Audio</strong></div>
-      </div>
+    <header>
+      <span class="badge">Mogi das Cruzes • Lei nº 13.465/2017</span>
+      <h1>Guia do Jogador — Reurb Invaders</h1>
+      <p class="lead">
+        Um jogo de ação rápida inspirado nos clássicos de nave, mas com tema de <strong>regularização fundiária</strong>.
+        Seu papel é proteger a cidade, conter ocupações irregulares e administrar o orçamento público fase após fase.
+      </p>
     </header>
 
-    <!-- INFOGRAPHIC SUMMARY -->
-    <section class="card">
-      <h2><span class="num">★</span> Esquema Resumo (Infográfico)</h2>
-      <div class="infographic-wrap">
-        <svg viewBox="0 0 1000 340" width="100%" role="img" aria-label="Infográfico resumo do jogo Reurb Invaders - Mogi das Cruzes">
-          <defs>
-            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
-            </marker>
-          </defs>
-
-          <rect x="0" y="0" width="1000" height="340" rx="10" fill="#0b131e" />
-
-          <rect x="24" y="28" width="210" height="122" rx="10" fill="#131f2e" stroke="#38bdf8" stroke-width="2" />
-          <text x="40" y="54" fill="#38bdf8" font-size="13" font-weight="700">1. DESPACHO TÁTICO</text>
-          <text x="40" y="78" fill="#e6eef7" font-size="12">[1] Fiscalização (R$ 2k)</text>
-          <text x="40" y="98" fill="#fca5a5" font-size="12">[2] Demolição (R$ 8k • 3x)</text>
-          <text x="40" y="118" fill="#86efac" font-size="12">[3] Educação (R$ 4k • pulso)</text>
-          <text x="40" y="138" fill="#94a3b8" font-size="11">Toque: 1º arrasta, 2º atira</text>
-
-          <line x1="234" y1="89" x2="278" y2="89" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow)" />
-
-          <rect x="284" y="28" width="215" height="122" rx="10" fill="#131f2e" stroke="#f59e0b" stroke-width="2" />
-          <text x="300" y="54" fill="#f59e0b" font-size="13" font-weight="700">2. REPASSES ESPECIAIS</text>
-          <text x="300" y="78" fill="#7dd3fc" font-size="12">Ciano: R$ 15k (3,5s duplo)</text>
-          <text x="300" y="98" fill="#fcd34d" font-size="12">Ouro: R$ 30k (4,5s duplo)</text>
-          <text x="300" y="118" fill="#d8b4fe" font-size="12">Roxo: R$ 50k (5,5s duplo)</text>
-          <text x="300" y="138" fill="#94a3b8" font-size="11">Ativa fiscalização dupla</text>
-
-          <line x1="499" y1="89" x2="543" y2="89" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow)" />
-
-          <rect x="549" y="28" width="215" height="122" rx="10" fill="#131f2e" stroke="#22c55e" stroke-width="2" />
-          <text x="565" y="54" fill="#86efac" font-size="13" font-weight="700">3. ÁREAS &amp; CAIXA</text>
-          <text x="565" y="78" fill="#e6eef7" font-size="12">APP/Risco: R$ 6k/HP</text>
-          <text x="565" y="98" fill="#e6eef7" font-size="12">Consolidado: R$ 4k/HP</text>
-          <text x="565" y="118" fill="#fecaca" font-size="12">≤ 25% HP: CRÍTICO!</text>
-          <text x="565" y="138" fill="#94a3b8" font-size="11">Restauro parcial ou total [R]</text>
-
-          <line x1="764" y1="89" x2="808" y2="89" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow)" />
-
-          <rect x="814" y="28" width="162" height="122" rx="10" fill="#131f2e" stroke="#a78bfa" stroke-width="2" />
-          <text x="828" y="54" fill="#c4b5fd" font-size="13" font-weight="700">4. GOVERNANÇA</text>
-          <text x="828" y="78" fill="#e6eef7" font-size="12">Políticas: 15–95 pts</text>
-          <text x="828" y="98" fill="#e6eef7" font-size="12">Gate manual entre fases</text>
-          <text x="828" y="118" fill="#86efac" font-size="12">Equipes: máx 5/5</text>
-          <text x="828" y="138" fill="#94a3b8" font-size="11">Áudio com botão 🔊/🔇</text>
-
-          <rect x="24" y="182" width="952" height="128" rx="10" fill="#0e1724" stroke="#23354a" stroke-width="1.5" />
-          <text x="44" y="210" fill="#38bdf8" font-size="13" font-weight="700">COMO RECOMPONDER EQUIPES (+1 ATÉ O TETO DE 5/5)</text>
-
-          <rect x="44" y="226" width="290" height="64" rx="8" fill="#131f2e" stroke="#22c55e" />
-          <text x="60" y="252" fill="#86efac" font-size="12" font-weight="700">Convênio Intersetorial</text>
-          <text x="60" y="274" fill="#cbd5e1" font-size="11">Intercepte o comboio roxo (+R$ 65k, +5 pts)</text>
-
-          <rect x="355" y="226" width="290" height="64" rx="8" fill="#131f2e" stroke="#22c55e" />
-          <text x="371" y="252" fill="#86efac" font-size="12" font-weight="700">Marcos de Pontuação</text>
-          <text x="371" y="274" fill="#cbd5e1" font-size="11">A cada 40 pontos acumulados na operação</text>
-
-          <rect x="666" y="226" width="290" height="64" rx="8" fill="#131f2e" stroke="#22c55e" />
-          <text x="682" y="252" fill="#86efac" font-size="12" font-weight="700">Fechamento Bienal</text>
-          <text x="682" y="274" fill="#cbd5e1" font-size="11">Ao concluir fases pares (Fase 2, 4, 6...)</text>
-        </svg>
+    <div class="quick-grid">
+      <div class="quick-card">
+        <strong>Como vencer uma fase</strong>
+        <span>Limpe todos os alvos da tela antes que eles alcancem sua unidade ou zerem suas equipes.</span>
       </div>
-    </section>
-
-    <!-- 1 -->
-    <section class="card">
-      <h2><span class="num">1</span> Objetivo da Operação</h2>
-      <p>
-        Gerir as ações da <strong>SMHSRF</strong> em <strong>Mogi das Cruzes</strong> sob a <strong>Lei nº 13.465/2017</strong>,
-        contendo invasões e grileiros (Art. 14) sem esgotar o orçamento nem perder todas as equipes de fiscalização.
-        Após os 4 anos iniciais, o jogo segue em <strong>Governança Contínua</strong> (fases infinitas com gate manual entre ondas).
-      </p>
-    </section>
-
-    <!-- 2 -->
-    <section class="card">
-      <h2><span class="num">2</span> Controles e Despacho</h2>
-      <ul>
-        <li><strong>Desktop:</strong> <code>←</code>/<code>→</code> ou <code>A</code>/<code>D</code> para mover; <code>1</code>, <code>2</code>, <code>3</code> para trocar de ferramenta; <code>Espaço</code> para despachar; <code>R</code> (parcial) ou <code>Shift+R</code> (total) para recuperar áreas; <code>P</code> para pausar.</li>
-        <li><strong>Toque na tela (mobile):</strong> arraste com o <strong>1º dedo</strong> no canvas para mover a nave; toque com o <strong>2º dedo</strong> para disparo contínuo. Um toque rápido sem arraste sobre um bloco seleciona a área para recuperação.</li>
-        <li><strong>Botões de apoio:</strong> setas virtuais (<code>◀</code>/<code>▶</code>), disparo (<code>⚡</code>), recuperação (<code>🩺</code>), tela cheia (<code>⛶</code>) e som (<code>🔊</code>/<code>🔇</code>).</li>
-      </ul>
-
-      <div class="grid-3">
-        <div class="tool-box f">
-          <h3>[1] Fiscalização</h3>
-          <div class="tool-cost">Custo: R$ 2k • Cadência rápida</div>
-          <p>Tiro único padrão. Ao abater alvos com repasse especial, ativa <strong>Fiscalização dupla</strong> temporária.</p>
-        </div>
-        <div class="tool-box d">
-          <h3>[2] Demolição</h3>
-          <div class="tool-cost">Custo: R$ 8k • Salva tripla</div>
-          <p>Alto impacto. Pode gerar passivo em invasão (<code>-R$ 3k</code>) até desbloquear <em>Mutirão Art. 14</em>.</p>
-        </div>
-        <div class="tool-box e">
-          <h3>[3] Educação</h3>
-          <div class="tool-cost">Custo: R$ 4k • Pulso duplo</div>
-          <p>Reduz o avanço inimigo e pode conter ocupações sem conflito direto.</p>
-        </div>
+      <div class="quick-card">
+        <strong>O que mais importa</strong>
+        <span>Equilibrar gastos e repasses: cada ação custa orçamento, mas conter alvos devolve dinheiro.</span>
       </div>
-    </section>
-
-    <!-- 3 -->
-    <section class="card">
-      <h2><span class="num">3</span> Recuperação de Áreas Protegidas</h2>
-      <ul>
-        <li><strong>Seleção e foco:</strong> clique ou toque em um bloco no canvas para selecioná-lo (borda amarela). Sem seleção manual, o painel foca automaticamente na área mais crítica (priorizando <code>≤ 25%</code> de HP).</li>
-        <li><strong>Restauração proporcional ao orçamento:</strong> o modo <strong>Parcial</strong> recupera uma fração do dano (<code>50%</code> normal ou <code>60%</code> em estado crítico); o modo <strong>Total</strong> tenta repor até <code>maxHp</code>, aplicando o máximo pagável pelo caixa atual.</li>
-        <li><strong>Custos e recarga:</strong> <code>R$ 6k/HP</code> em <strong>APP / Risco</strong> e <code>R$ 4k/HP</code> em <strong>Consolidado &lt;2016</strong> (desconto de <code>15%</code> com <em>Cadastro Digital</em>), com recarga de <code>1,6s</code> por bloco.</li>
-      </ul>
-    </section>
-
-    <!-- 4 -->
-    <section class="card">
-      <h2><span class="num">4</span> Áudio, Repasses e Políticas</h2>
-      <ul>
-        <li><strong>Motor de áudio:</strong> efeitos sintetizados via <em>Web Audio API</em> para tiros, explosões, repasses especiais, alertas de impacto, conclusão/transição de fase e encerramento, com botão <code>🔊</code>/<code>🔇</code> e suspensão automática quando a aba perde o foco.</li>
-        <li><strong>Gate de fase:</strong> ao limpar a onda, revise o balanço e avance manualmente quando o caixa estiver saudável.</li>
-      </ul>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Repasse Especial</th>
-              <th>Bônus Financeiro</th>
-              <th>Duração do Tiro Duplo</th>
-              <th>Política / Marco</th>
-              <th>Pontos</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Repasse Ciano</strong></td>
-              <td>R$ 15k</td>
-              <td>3,5s</td>
-              <td>Cadastro Digital (+15% rec. / -15% restauro)</td>
-              <td>15 pts</td>
-            </tr>
-            <tr>
-              <td><strong>Repasse Ouro</strong></td>
-              <td>R$ 30k</td>
-              <td>4,5s</td>
-              <td>Frota Compartilhada (-25% recarga 2)</td>
-              <td>35 pts</td>
-            </tr>
-            <tr>
-              <td><strong>Repasse Roxo</strong></td>
-              <td>R$ 50k</td>
-              <td>5,5s</td>
-              <td>Mutirão Art. 14 / Defesa Civil+</td>
-              <td>60 / 95 pts</td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="quick-card">
+        <strong>Ciclo contínuo</strong>
+        <span>Depois do Ano 4, o jogo segue em fases infinitas com pausa entre ondas para você respirar.</span>
       </div>
+    </div>
+
+    <section>
+      <h2>1. Primeiros 60 segundos</h2>
+      <ol>
+        <li><strong>Mova sua unidade (SMHSRF-01)</strong> para a esquerda ou direita para alinhar o disparo e desviar de conflitos.</li>
+        <li><strong>Escolha a ferramenta certa</strong> (<code>1</code>, <code>2</code> ou <code>3</code>) conforme o tipo de alvo na tela.</li>
+        <li><strong>Proteja as faixas inferiores</strong> (áreas verdes de consolidação e azuis de APP/risco): quando elas absorvem tiros, você perde orçamento.</li>
+        <li><strong>Aproveite os alvos especiais</strong> (destacados com cor de repasse): eles dão dinheiro extra e ativam vantagens temporárias com contagem regressiva.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>2. Ferramentas de despacho (quando usar cada uma)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Tecla</th>
+            <th>Ferramenta</th>
+            <th>Custo</th>
+            <th>Como funciona</th>
+            <th>Quando usar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>1</code></td>
+            <td><span class="pill pill-blue">Fiscalização</span></td>
+            <td>R$ 2k</td>
+            <td>Disparo rápido e econômico (vira tiro duplo durante o bônus ativo).</td>
+            <td>Para o dia a dia, limpar alvos com precisão e gastar pouco.</td>
+          </tr>
+          <tr>
+            <td><code>2</code></td>
+            <td><span class="pill pill-red">Demolição</span></td>
+            <td>R$ 8k</td>
+            <td>Salva tripla de alto impacto. Em invasões com mais de 1 de vida, pode gerar custo extra de <code>-R$ 3k</code>.</td>
+            <td>Para quebrar bloqueios difíceis ou acelerar abates quando o bônus de cadência estiver ativo.</td>
+          </tr>
+          <tr>
+            <td><code>3</code></td>
+            <td><span class="pill pill-green">Educação</span></td>
+            <td>R$ 4k</td>
+            <td>Pulso duplo que desacelera o avanço. <strong>Contém invasões em 2 acertos</strong> e <strong>desarticula grileiros em 3 acertos</strong>.</td>
+            <td>Para ganhar tempo, evitar multas da demolição e resolver alvos especiais com segurança.</td>
+          </tr>
+        </tbody>
+      </table>
 
       <div class="callout">
-        <strong>Alerta de Perigo (≤ 25% HP):</strong> quando um bloco de proteção cai para um quarto ou menos da vida máxima, ele passa a pulsar em vermelho com o aviso <strong>PERIGO!</strong>. Use o painel de recuperação ou o atalho <code>R</code> para estabilizar a área antes que o desconto acumulado comprometa seu despacho.
+        <h3>Destaque: desarticular grileiros com Educação</h3>
+        <ul>
+          <li>Você não precisa depender só de tiro bruto: <strong>3 acertos de Educação</strong> também removem um grileiro do mapa.</li>
+          <li>Ao desarticular um grileiro assim, você ganha <strong>+2 pontos</strong>, recuperação base de <strong>R$ 16k</strong> e não sofre o desconto extra da demolição.</li>
+          <li>Se o alvo tiver repasse especial (Ciano, Ouro ou Roxo), você recebe o bônus em dinheiro e ativa uma <strong>mitigação temporária</strong> que pausa o avanço e os tiros dos invasores.</li>
+        </ul>
       </div>
+    </section>
+
+    <section>
+      <h2>3. Alvos, bônus e contagem regressiva</h2>
+      <ul>
+        <li><strong>Invasão (âmbar):</strong> ocupações da grade; respondem bem à contenção por Educação ou ao combate direto.</li>
+        <li><strong>Grileiro (vermelho):</strong> alvos mais resistentes no topo; exigem mais acertos (ou 3 pulsos de Educação).</li>
+        <li><strong>Convênio Intersetorial (roxo):</strong> passa no alto da tela; derrubá-lo rende repasse alto, pontos e reforço de equipe.</li>
+        <li><strong>Contagens na tela:</strong> quando um benefício especial ativa (Fiscalização dupla, Demolição rápida ou Mitigação), um cronômetro mostra exatamente quantos segundos restam no topo do jogo e no painel lateral.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>4. Cuidando das áreas protegidas e do orçamento</h2>
+      <ul>
+        <li><strong>Recuperar áreas (<code>R</code>):</strong> clique ou toque em uma faixa danificada para priorizá-la. Use <strong>Parcial</strong> (<code>R</code>) para estancar urgências ou <strong>Total</strong> (<code>Shift + R</code> ou botão) quando tiver caixa.</li>
+        <li><strong>Políticas públicas:</strong> conforme sua pontuação sobe, você desbloqueia melhorias automáticas (mais recuperação, recarga menor na Demolição, fim do desconto extra em invasões e reparo maior entre fases).</li>
+        <li><strong>Equipes:</strong> você ganha reforços em marcos de pontuação e no fechamento de fases pares, até o limite de 5 equipes.</li>
+      </ul>
+      <div class="tip">
+        <strong>Dica de ouro:</strong> se o orçamento apertar, priorize <strong>Fiscalização</strong> e <strong>Educação</strong> em alvos com repasse especial antes de gastar em recuperações totais.
+      </div>
+    </section>
+
+    <section>
+      <h2>5. Controles (computador e celular)</h2>
+      <ul>
+        <li><strong>Computador:</strong> <code>←/→</code> ou <code>A/D</code> para mover, <code>1/2/3</code> para trocar ferramenta, <code>Espaço</code> para despachar, <code>R</code> / <code>Shift+R</code> para recuperar área e <code>P</code> para pausar.</li>
+        <li><strong>Celular / toque:</strong> arraste com um dedo para mover (toque curto seleciona a faixa), encoste um segundo dedo na tela para atirar continuamente e use os botões inferiores para atalhos rápidos e tela cheia (<code>⛶</code>).</li>
+      </ul>
     </section>
   </div>
 </body>
