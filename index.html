@@ -837,6 +837,8 @@
         points: 0,
         teamMilestone: 0,
         twinFiscalTimer: 0,
+        demolishBoostTimer: 0,
+        eduMitigationTimer: 0,
         unlockedPolicies: new Set(),
         activeTool: 1,
         cooldowns: { 1: 0, 2: 0, 3: 0 },
@@ -873,7 +875,12 @@
 
       function getToolCooldown(id) {
         const base = BASE_TOOLS[id].cooldown;
-        if (id === 2 && state.unlockedPolicies.has('frota')) return base * 0.75;
+        if (id === 2) {
+          let mult = 1;
+          if (state.unlockedPolicies.has('frota')) mult *= 0.75;
+          if (state.demolishBoostTimer > 0) mult *= 0.42;
+          return base * mult;
+        }
         return base;
       }
 
@@ -916,6 +923,18 @@
           fMeta.textContent = state.twinFiscalTimer > 0
             ? `Duplo ativo (${state.twinFiscalTimer.toFixed(1)}s) • Cadência rápida`
             : 'Tiro único • Cadência rápida';
+        }
+        const dMeta = document.querySelector('#tool2 .tool-meta');
+        if (dMeta) {
+          dMeta.textContent = state.demolishBoostTimer > 0
+            ? `Cadência acelerada (${state.demolishBoostTimer.toFixed(1)}s) • Salva tripla`
+            : 'Salva tripla • Alto impacto';
+        }
+        const eMeta = document.querySelector('#tool3 .tool-meta');
+        if (eMeta) {
+          eMeta.textContent = state.eduMitigationTimer > 0
+            ? `Mitigação ativa (${state.eduMitigationTimer.toFixed(1)}s) • Sem avanço/tiros`
+            : 'Pulso duplo • Contém 2 / Grileiro 3';
         }
         document.getElementById('kpiScore').textContent = String(state.points);
         updateRestoreUI();
@@ -1001,6 +1020,8 @@
         state.points = 0;
         state.teamMilestone = 0;
         state.twinFiscalTimer = 0;
+        state.demolishBoostTimer = 0;
+        state.eduMitigationTimer = 0;
         state.unlockedPolicies.clear();
         state.activeTool = 1;
         state.cooldowns = { 1: 0, 2: 0, 3: 0 };
@@ -1224,6 +1245,8 @@
         });
         if (state.slowTimer > 0) state.slowTimer = Math.max(0, state.slowTimer - dt);
         if (state.twinFiscalTimer > 0) state.twinFiscalTimer = Math.max(0, state.twinFiscalTimer - dt);
+        if (state.demolishBoostTimer > 0) state.demolishBoostTimer = Math.max(0, state.demolishBoostTimer - dt);
+        if (state.eduMitigationTimer > 0) state.eduMitigationTimer = Math.max(0, state.eduMitigationTimer - dt);
         for (let i = 0; i < state.zoneRestoreCooldowns.length; i++) {
           if (state.zoneRestoreCooldowns[i] > 0) {
             state.zoneRestoreCooldowns[i] = Math.max(0, state.zoneRestoreCooldowns[i] - dt);
@@ -1287,11 +1310,31 @@
                 state.slowTimer = 3.2;
                 inv.educableTurns += 1;
                 spawnParticles(inv.x + inv.w / 2, inv.y + inv.h / 2, '#22c55e', 8);
-                if (inv.educableTurns >= 2 && inv.type === 'invasao') {
+                const isGrileria = inv.type === 'grileiro';
+                const neededTurns = isGrileria ? 3 : 2;
+                if (inv.educableTurns >= neededTurns) {
+                  let recovery = Math.round((isGrileria ? 16000 : 6000) * recoveryMult);
+                  if (inv.specialTier) {
+                    const extra = Math.round(inv.specialTier.value * recoveryMult);
+                    recovery += extra;
+                    const mitDur = inv.specialTier.duration + 1.5;
+                    state.eduMitigationTimer = Math.max(state.eduMitigationTimer, mitDur);
+                    spawnParticles(inv.x + inv.w / 2, inv.y + inv.h / 2, inv.specialTier.color, 18);
+                    addLog(`${inv.specialTier.label} (+${formatK(extra)}) + Mitigação ativa (${mitDur.toFixed(1)}s)!`, 'ok');
+                    sound.specialBonus();
+                  }
+                  state.budget += recovery;
                   state.invaders.splice(j, 1);
-                  state.points += 1;
+                  state.points += isGrileria ? 2 : 1;
                   checkPolicies();
-                  addLog('Ocupação contida via prevenção.', 'ok');
+                  checkTeamMilestones();
+                  sound.explosion(isGrileria);
+                  addLog(
+                    isGrileria
+                      ? 'Grileiro desarticulado via educação/regularização.'
+                      : 'Ocupação contida via prevenção.',
+                    'ok'
+                  );
                 }
               } else {
                 if (s.toolId === 2 && inv.type === 'invasao' && inv.hp > 1 && !state.unlockedPolicies.has('mutirao')) {
@@ -1303,12 +1346,20 @@
                 if (inv.hp <= 0) {
                   sound.explosion(inv.type === 'grileiro');
                   let recovery = Math.round((inv.type === 'grileiro' ? 22000 : 8000) * recoveryMult);
-                  if (s.toolId === 1 && inv.specialTier) {
+                  if (inv.specialTier) {
                     const extra = Math.round(inv.specialTier.value * recoveryMult);
                     recovery += extra;
-                    state.twinFiscalTimer = Math.max(state.twinFiscalTimer, inv.specialTier.duration);
+                    if (s.toolId === 1) {
+                      state.twinFiscalTimer = Math.max(state.twinFiscalTimer, inv.specialTier.duration);
+                      addLog(`${inv.specialTier.label} (+${formatK(extra)}) + Fiscalização dupla (${inv.specialTier.duration}s)!`, 'ok');
+                    } else if (s.toolId === 2) {
+                      const boostDur = inv.specialTier.duration + 1.0;
+                      state.demolishBoostTimer = Math.max(state.demolishBoostTimer, boostDur);
+                      addLog(`${inv.specialTier.label} (+${formatK(extra)}) + Demolição acelerada (${boostDur.toFixed(1)}s)!`, 'ok');
+                    } else {
+                      addLog(`${inv.specialTier.label} (+${formatK(extra)})!`, 'ok');
+                    }
                     spawnParticles(inv.x + inv.w / 2, inv.y + inv.h / 2, inv.specialTier.color, 18);
-                    addLog(`${inv.specialTier.label} (+${formatK(extra)}) + Fiscalização dupla (${inv.specialTier.duration}s)!`, 'ok');
                     sound.specialBonus();
                   }
                   state.budget += recovery;
@@ -1327,29 +1378,34 @@
         const cfg = getPhaseConfig(state.phase);
         const remainingRatio = Math.max(0.35, state.invaders.length / Math.max(1, cfg.rows * cfg.cols));
         const speedMult = (1 / remainingRatio) * (state.slowTimer > 0 ? 0.55 : 1);
-        const dx = state.invDir * cfg.speed * speedMult * dt;
+        const isMitigated = state.eduMitigationTimer > 0;
+        const dx = isMitigated ? 0 : state.invDir * cfg.speed * speedMult * dt;
 
         let edgeHit = false;
-        for (const inv of state.invaders) {
-          inv.x += dx;
-          if (inv.x < 36 || inv.x + inv.w > LOGICAL_W - 36) edgeHit = true;
-        }
-        if (edgeHit) {
-          state.invDir *= -1;
+        if (!isMitigated) {
           for (const inv of state.invaders) {
-            inv.y += 22;
-            if (inv.y + inv.h >= state.player.y - 14) {
-              triggerGameOver('Invasões romperam o perímetro urbano.');
-              return;
+            inv.x += dx;
+            if (inv.x < 36 || inv.x + inv.w > LOGICAL_W - 36) edgeHit = true;
+          }
+          if (edgeHit) {
+            state.invDir *= -1;
+            for (const inv of state.invaders) {
+              inv.y += 22;
+              if (inv.y + inv.h >= state.player.y - 14) {
+                triggerGameOver('Invasões romperam o perímetro urbano.');
+                return;
+              }
             }
           }
         }
 
-        state.enemyFireTimer -= dt;
-        if (state.enemyFireTimer <= 0 && state.invaders.length > 0) {
-          state.enemyFireTimer = cfg.fireInterval * (0.7 + Math.random() * 0.6);
-          const shooter = state.invaders[Math.floor(Math.random() * state.invaders.length)];
-          state.enemyShots.push({ x: shooter.x + shooter.w / 2, y: shooter.y + shooter.h, vy: 230 + state.phase * 18 });
+        if (!isMitigated) {
+          state.enemyFireTimer -= dt;
+          if (state.enemyFireTimer <= 0 && state.invaders.length > 0) {
+            state.enemyFireTimer = cfg.fireInterval * (0.7 + Math.random() * 0.6);
+            const shooter = state.invaders[Math.floor(Math.random() * state.invaders.length)];
+            state.enemyShots.push({ x: shooter.x + shooter.w / 2, y: shooter.y + shooter.h, vy: 230 + state.phase * 18 });
+          }
         }
 
         for (let i = state.enemyShots.length - 1; i >= 0; i--) {
@@ -1466,9 +1522,16 @@
         ctx.fillText(`SETOR: ${cfg.label.toUpperCase()}`, 16, 22);
         if (state.twinFiscalTimer > 0) {
           ctx.fillStyle = '#7dd3fc';
-          ctx.fillText(`FISCAL DUPLA (${state.twinFiscalTimer.toFixed(1)}s)`, LOGICAL_W - 430, 22);
+          ctx.fillText(`FISCAL DUPLA (${state.twinFiscalTimer.toFixed(1)}s)`, LOGICAL_W - 640, 22);
         }
-        if (state.slowTimer > 0) {
+        if (state.demolishBoostTimer > 0) {
+          ctx.fillStyle = '#fca5a5';
+          ctx.fillText(`DEMOLIÇÃO RÁPIDA (${state.demolishBoostTimer.toFixed(1)}s)`, LOGICAL_W - 445, 22);
+        }
+        if (state.eduMitigationTimer > 0) {
+          ctx.fillStyle = '#86efac';
+          ctx.fillText(`MITIGAÇÃO (${state.eduMitigationTimer.toFixed(1)}s)`, LOGICAL_W - 235, 22);
+        } else if (state.slowTimer > 0) {
           ctx.fillStyle = '#4ade80';
           ctx.fillText(`EDUCAÇÃO ATIVA (${state.slowTimer.toFixed(1)}s)`, LOGICAL_W - 220, 22);
         }
