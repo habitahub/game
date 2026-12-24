@@ -157,6 +157,7 @@
     }
 
     canvas#gameCanvas {
+      touch-action: none;
       aspect-ratio: 16 / 9;
       width: min(100%, calc(100% * 16 / 9));
       height: auto;
@@ -573,7 +574,7 @@
 
     <!-- BOTTOM BAR -->
     <footer class="bottombar">
-      <div id="statusMsg">←/→ ou A/D mover • 1/2/3 ferramenta • Espaço despachar • P pausar</div>
+      <div id="statusMsg">←/→ ou A/D mover • 1/2/3 ferramenta • Espaço despachar • Mobile: 1º dedo arrasta, 2º dedo atira • P pausar</div>
       <div class="touch-controls">
         <button class="btn" id="tLeft" aria-label="Esquerda">◀</button>
         <button class="btn" id="tRight" aria-label="Direita">▶</button>
@@ -1671,17 +1672,120 @@
       if (btnRP) btnRP.addEventListener('click', () => restoreZone('partial'));
       if (btnRF) btnRF.addEventListener('click', () => restoreZone('full'));
 
-      canvas.addEventListener('pointerdown', e => {
+      const activePointers = new Map();
+      let dragPointerId = null;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let dragStartPlayerX = 0;
+      let dragMoved = false;
+      let firePointerIds = new Set();
+
+      function toLogicalCoords(clientX, clientY) {
         const rect = canvas.getBoundingClientRect();
-        const lx = ((e.clientX - rect.left) / rect.width) * LOGICAL_W;
-        const ly = ((e.clientY - rect.top) / rect.height) * LOGICAL_H;
-        const hitIdx = state.zones.findIndex(z => lx >= z.x && lx <= z.x + z.w && ly >= z.y && ly <= z.y + z.h);
-        if (hitIdx !== -1) {
-          state.selectedZoneIdx = hitIdx;
-          addLog(`Área selecionada: ${state.zones[hitIdx].label}.`, 'ok');
-          updateRestoreUI();
+        return {
+          lx: ((clientX - rect.left) / rect.width) * LOGICAL_W,
+          ly: ((clientY - rect.top) / rect.height) * LOGICAL_H
+        };
+      }
+
+      function syncTouchFireState() {
+        const hasSecondFinger = firePointerIds.size > 0;
+        if (hasSecondFinger && !state.keys.fire) {
+          state.keys.fire = true;
+          fireTool();
+        } else if (!hasSecondFinger && activePointers.size <= 1) {
+          state.keys.fire = false;
+        }
+      }
+
+      canvas.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'touch') e.preventDefault();
+        canvas.setPointerCapture?.(e.pointerId);
+
+        const { lx, ly } = toLogicalCoords(e.clientX, e.clientY);
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, lx, ly });
+
+        if (dragPointerId === null) {
+          dragPointerId = e.pointerId;
+          dragStartX = e.clientX;
+          dragStartY = e.clientY;
+          dragStartPlayerX = state.player.x;
+          dragMoved = false;
+        } else {
+          // 2nd+ finger down on canvas -> continuous fire
+          firePointerIds.add(e.pointerId);
+          syncTouchFireState();
         }
       });
+
+      canvas.addEventListener('pointermove', e => {
+        if (!activePointers.has(e.pointerId)) return;
+        if (e.pointerType === 'touch') e.preventDefault();
+
+        const prev = activePointers.get(e.pointerId);
+        activePointers.set(e.pointerId, { ...prev, x: e.clientX, y: e.clientY });
+
+        if (e.pointerId === dragPointerId && state.running && !state.paused && !state.awaitingNextPhase && !state.gameOver) {
+          const rect = canvas.getBoundingClientRect();
+          const dxClient = e.clientX - dragStartX;
+          const dyClient = e.clientY - dragStartY;
+          if (Math.hypot(dxClient, dyClient) > 10) dragMoved = true;
+
+          const dxLogical = (dxClient / Math.max(1, rect.width)) * LOGICAL_W;
+          const targetX = dragStartPlayerX + dxLogical * 1.15;
+          state.player.x = Math.max(52, Math.min(LOGICAL_W - 52, targetX));
+        }
+      });
+
+      function releaseCanvasPointer(e) {
+        const pt = activePointers.get(e.pointerId);
+        activePointers.delete(e.pointerId);
+        firePointerIds.delete(e.pointerId);
+
+        if (e.pointerId === dragPointerId) {
+          if (!dragMoved && pt && e.pointerType !== 'mouse') {
+            const hitIdx = state.zones.findIndex(
+              z => pt.lx >= z.x && pt.lx <= z.x + z.w && pt.ly >= z.y && pt.ly <= z.y + z.h
+            );
+            if (hitIdx !== -1) {
+              state.selectedZoneIdx = hitIdx;
+              addLog(`Área selecionada: ${state.zones[hitIdx].label}.`, 'ok');
+              updateRestoreUI();
+            }
+          } else if (!dragMoved && pt && e.pointerType === 'mouse') {
+            const hitIdx = state.zones.findIndex(
+              z => pt.lx >= z.x && pt.lx <= z.x + z.w && pt.ly >= z.y && pt.ly <= z.y + z.h
+            );
+            if (hitIdx !== -1) {
+              state.selectedZoneIdx = hitIdx;
+              addLog(`Área selecionada: ${state.zones[hitIdx].label}.`, 'ok');
+              updateRestoreUI();
+            }
+          }
+
+          // Promote another active finger to drag if one remains
+          const nextEntry = activePointers.entries().next();
+          if (!nextEntry.done) {
+            const [nextId, nextPt] = nextEntry.value;
+            dragPointerId = nextId;
+            dragStartX = nextPt.x;
+            dragStartY = nextPt.y;
+            dragStartPlayerX = state.player.x;
+            dragMoved = false;
+            firePointerIds.delete(nextId);
+          } else {
+            dragPointerId = null;
+            dragMoved = false;
+          }
+        }
+
+        if (firePointerIds.size === 0 && activePointers.size <= 1) {
+          state.keys.fire = false;
+        }
+      }
+
+      canvas.addEventListener('pointerup', releaseCanvasPointer);
+      canvas.addEventListener('pointercancel', releaseCanvasPointer);
 
       const shellEl = document.querySelector('.app-shell');
       const btnFs = document.getElementById('btnFullscreen');
